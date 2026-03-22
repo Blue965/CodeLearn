@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeLearn — Apprends à coder</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Fredoka+One&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f2f4ff;--bg2:#fff;--bg3:#f8f9ff;--bg4:#eef0ff;--bg5:#e8ebff;
+  --border:#e0e4ff;--border2:#c8cef5;--border3:#a8b0e8;
+  --text:#1a1c3a;--text2:#52577a;--text3:#9296b8;
+  --lua:#ff6b35;--python:#2d9cff;--js:#e8b800;--html:#ff3d7a;--other:#9b59f7;
+  --green:#00c878;--red:#ff4560;--gold:#f5a623;--blue:#2d9cff;
+  --r:12px;--rsm:8px;--rlg:20px;
+  --font:'Nunito',sans-serif;--font-d:'Fredoka One',cursive;--font-mono:'JetBrains Mono',monospace;
+  --sh:0 2px 16px rgba(80,90,200,.08);--sh-md:0 4px 24px rgba(80,90,200,.12);--sh-lg:0 8px 40px rgba(80,90,200,.16);
+}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);font-size:15px;overflow:hidden}
+button,input,textarea,select{font-family:var(--font)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(circle 500px at 5% 10%,rgba(255,107,53,.05),transparent),
+    radial-gradient(circle 400px at 95% 90%,rgba(45,156,255,.05),transparent),
+    radial-gradient(circle 300px at 50% 50%,rgba(155,89,247,.03),transparent)}
+
+/* ═══ SCREENS ═══ */
+.screen{position:fixed;inset:0;display:none;z-index:10}
+.screen.active{display:flex}
+
+/* ═══════════════════════════
+   AUTH SCREEN
+═══════════════════════════ */
+#authScreen{flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow-y:auto;background:var(--bg)}
+.auth-wrap{width:100%;max-width:400px;animation:fadeUp .5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:28px;justify-content:center}
+.auth-brand-ico{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ff6b35,#ff3d7a);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 16px rgba(255,107,53,.35)}
+.auth-brand-name{font-family:var(--font-d);font-size:28px;color:var(--text);letter-spacing:.5px}
+.auth-card{background:var(--bg2);border:2px solid var(--border);border-radius:var(--rlg);padding:30px;box-shadow:var(--sh-lg)}
+.auth-title{font-family:var(--font-d);font-size:22px;margin-bottom:4px;letter-spacing:.3px}
+.auth-sub{font-size:13px;color:var(--text2);margin-bottom:22px;line-height:1.5}
+.auth-err{background:rgba(255,69,96,.08);border:1.5px solid rgba(255,69,96,.2);border-radius:var(--rsm);padding:10px 13px;font-size:13px;color:var(--red);margin-bottom:12px;display:none}
+.auth-err.show{display:block}
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:12px;border-radius:var(--r);border:2px solid var(--border2);background:var(--bg3);cursor:pointer;font-size:13px;font-weight:800;color:var(--text);transition:all .18s;margin-bottom:14px}
+.btn-google:hover{background:var(--bg4);border-color:var(--border3)}
+.btn-google svg{width:18px;height:18px;flex-shrink:0}
+.auth-divider{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--text3);font-size:11px;font-weight:800;letter-spacing:.5px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.auth-field{width:100%;padding:11px 13px;border-radius:var(--rsm);border:2px solid var(--border2);background:var(--bg3);color:var(--text);font-size:14px;outline:none;transition:border .18s;margin-bottom:10px}
+.auth-field:focus{border-color:var(--lua)}
+.auth-field::placeholder{color:var(--text3)}
+.auth-submit{width:100%;padding:12px;border-radius:var(--r);border:none;background:linear-gradient(135deg,#ff6b35,#ff3d7a);color:#fff;font-size:14px;font-weight:800;cursor:pointer;transition:all .18s}
+.auth-submit:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,107,53,.35)}
+.auth-switch{text-align:center;margin-top:14px;font-size:13px;color:var(--text2)}
+.auth-switch span{color:var(--lua);font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.auth-plan-hint{margin-top:18px;background:rgba(0,200,120,.06);border:1.5px solid rgba(0,200,120,.18);border-radius:var(--r);padding:11px 14px;font-size:12px;color:var(--text2);text-align:center;line-height:1.6}
+.auth-plan-hint strong{color:var(--green);font-weight:800}
+
+/* ═══════════════════════════
+   APP LAYOUT
+═══════════════════════════ */
+#appScreen{flex-direction:row}
+
+/* SIDEBAR */
+.sidebar{width:70px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:12px 0;flex-shrink:0;transition:width .3s cubic-bezier(.4,0,.2,1);overflow:hidden;z-index:20}
+.sidebar.w{width:218px}
+.sb-brand{display:flex;align-items:center;gap:10px;width:100%;padding:0 13px;margin-bottom:14px;cursor:pointer;border:none;background:none}
+.sb-brand-ico{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#ff6b35,#ff3d7a);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 4px 14px rgba(255,107,53,.3)}
+.sb-brand-name{font-family:var(--font-d);font-size:20px;color:var(--text);white-space:nowrap;opacity:0;transition:opacity .2s;letter-spacing:.5px}
+.sidebar.w .sb-brand-name{opacity:1}
+.sb-section{width:100%;padding:0 9px;margin-bottom:4px}
+.sb-section-lbl{font-size:9px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);padding:6px 9px 3px;white-space:nowrap;opacity:0;transition:opacity .2s}
+.sidebar.w .sb-section-lbl{opacity:1}
+.nav-btn{display:flex;align-items:center;width:100%;padding:9px;border-radius:10px;cursor:pointer;transition:all .15s;color:var(--text2);gap:11px;border:none;background:none;font-size:13px;font-weight:700;white-space:nowrap;position:relative;text-align:left}
+.nav-btn:hover{background:var(--bg4);color:var(--text)}
+.nav-btn.active{color:var(--lua)}
+.nav-btn.active::before{content:'';position:absolute;left:0;top:20%;height:60%;width:3px;background:var(--lua);border-radius:0 3px 3px 0}
+.nav-btn-ico{font-size:18px;width:20px;text-align:center;flex-shrink:0}
+.nav-btn-lbl{opacity:0;transition:opacity .2s}
+.sidebar.w .nav-btn-lbl{opacity:1}
+.sb-fill{flex:1}
+.sb-xp-section{width:100%;padding:6px 9px;opacity:0;transition:opacity .2s}
+.sidebar.w .sb-xp-section{opacity:1}
+.sb-xp-top{display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:var(--text3);margin-bottom:4px}
+.sb-xp-bar{height:5px;background:var(--bg5);border-radius:3px;overflow:hidden}
+.sb-xp-fill{height:100%;background:linear-gradient(90deg,#ff6b35,#ff3d7a);border-radius:3px;transition:width .6s}
+.sb-user-btn{display:flex;align-items:center;gap:10px;width:100%;padding:8px 9px;border-radius:10px;cursor:pointer;border:none;background:none;transition:background .15s}
+.sb-user-btn:hover{background:var(--bg4)}
+.sb-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ff6b35,#ff3d7a);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;flex-shrink:0;overflow:hidden}
+.sb-avatar img{width:100%;height:100%;object-fit:cover}
+.sb-user-info{opacity:0;transition:opacity .2s;min-width:0;text-align:left}
+.sidebar.w .sb-user-info{opacity:1}
+.sb-user-name{font-size:13px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.sb-user-level{font-size:10px;color:var(--text3)}
+
+/* MAIN */
+.main-area{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.topbar{height:52px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:10px;flex-shrink:0}
+.tb-toggle{width:30px;height:30px;border-radius:8px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--text2);transition:all .15s}
+.tb-toggle:hover{background:var(--bg4)}
+.tb-title{font-family:var(--font-d);font-size:17px;color:var(--text);letter-spacing:.3px}
+.tb-spacer{flex:1}
+.tb-pills{display:flex;gap:7px}
+.tb-pill{display:flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:800}
+.pill-xp{background:rgba(255,107,53,.1);color:var(--lua)}
+.pill-streak{background:rgba(245,166,35,.1);color:var(--gold)}
+.pill-done{background:rgba(0,200,120,.1);color:var(--green)}
+
+/* PAGES */
+.page{display:none;flex:1;overflow-y:auto}
+.page.active{display:block}
+
+/* ═══════════════════════════
+   HOME PAGE
+═══════════════════════════ */
+.home-wrap{max-width:860px;margin:0 auto;padding:24px 18px 60px}
+.hero-card{border-radius:var(--rlg);padding:30px;margin-bottom:22px;position:relative;overflow:hidden;background:linear-gradient(135deg,#ff6b35,#ff3d7a,#9b59f7)}
+.hero-card::after{content:'🚀';position:absolute;right:-10px;bottom:-20px;font-size:100px;opacity:.12;transform:rotate(15deg)}
+.hero-card::before{content:'';position:absolute;top:-60px;right:80px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero-greeting{font-size:13px;color:rgba(255,255,255,.8);margin-bottom:4px;position:relative}
+.hero-title{font-family:var(--font-d);font-size:28px;color:#fff;margin-bottom:7px;letter-spacing:.5px;position:relative}
+.hero-sub{font-size:13px;color:rgba(255,255,255,.85);line-height:1.7;margin-bottom:18px;max-width:420px;position:relative}
+.hero-actions{display:flex;gap:10px;position:relative}
+.hero-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:var(--r);font-family:var(--font);font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;border:none}
+.hero-btn-primary{background:#fff;color:#ff6b35}
+.hero-btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.hero-btn-secondary{background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.3)}
+.hero-btn-secondary:hover{background:rgba(255,255,255,.28)}
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.section-title{font-family:var(--font-d);font-size:18px;color:var(--text);letter-spacing:.3px;display:flex;align-items:center;gap:7px}
+.see-all-btn{font-size:12px;font-weight:800;color:var(--lua);background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;transition:background .15s}
+.see-all-btn:hover{background:rgba(255,107,53,.08)}
+.langs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:11px;margin-bottom:24px}
+.lang-card{background:var(--bg2);border:2px solid var(--border);border-radius:var(--rlg);padding:15px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.lang-card:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+.lang-card-shine{position:absolute;inset:0;border-radius:var(--rlg);opacity:.04}
+.lang-card.lua .lang-card-shine,.lang-card.lua{border-color:rgba(255,107,53,.25)}.lang-card.lua .lang-card-shine{background:var(--lua)}
+.lang-card.python{border-color:rgba(45,156,255,.25)}.lang-card.python .lang-card-shine{background:var(--python)}
+.lang-card.js{border-color:rgba(232,184,0,.25)}.lang-card.js .lang-card-shine{background:var(--js)}
+.lang-card.html{border-color:rgba(255,61,122,.25)}.lang-card.html .lang-card-shine{background:var(--html)}
+.lang-card.other{border-color:rgba(155,89,247,.25)}.lang-card.other .lang-card-shine{background:var(--other)}
+.lang-card-ico{font-size:30px;margin-bottom:8px}
+.lang-card-name{font-family:var(--font-d);font-size:15px;margin-bottom:3px;letter-spacing:.3px}
+.lang-card-desc{font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.4}
+.lang-card-prog{height:4px;background:var(--bg5);border-radius:2px;overflow:hidden;margin-bottom:4px}
+.lang-card-prog-fill{height:100%;border-radius:2px;transition:width .8s}
+.lang-card.lua .lang-card-prog-fill{background:var(--lua)}.lang-card.python .lang-card-prog-fill{background:var(--python)}
+.lang-card.js .lang-card-prog-fill{background:var(--js)}.lang-card.html .lang-card-prog-fill{background:var(--html)}
+.lang-card.other .lang-card-prog-fill{background:var(--other)}
+.lang-card-pct{font-size:10px;font-weight:800;color:var(--text3)}
+.quick-lessons{display:flex;flex-direction:column;gap:8px}
+.quick-lesson{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);padding:12px 15px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:all .18s}
+.quick-lesson:hover{border-color:var(--border2);transform:translateX(5px);box-shadow:var(--sh)}
+.ql-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ql-info{flex:1;min-width:0}
+.ql-title{font-size:14px;font-weight:800;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ql-meta{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:6px}
+.ql-dot{width:3px;height:3px;border-radius:50%;background:var(--border2)}
+.ql-xp{font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;background:rgba(255,107,53,.1);color:var(--lua);flex-shrink:0}
+.ql-status{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.ql-done{background:rgba(0,200,120,.12);color:var(--green)}.ql-todo{background:var(--bg5);color:var(--text3)}
+
+/* ═══════════════════════════
+   LEARN PAGE
+═══════════════════════════ */
+.learn-wrap{max-width:860px;margin:0 auto;padding:24px 18px 60px}
+.lang-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.lang-tab{padding:7px 16px;border-radius:20px;border:2px solid var(--border);background:var(--bg2);cursor:pointer;font-family:var(--font);font-size:12px;font-weight:800;color:var(--text2);transition:all .15s;display:flex;align-items:center;gap:6px}
+.lang-tab:hover{border-color:var(--border2);color:var(--text)}
+.lang-tab.active{border-color:transparent;color:#fff}
+.lang-tab.lua.active{background:var(--lua)}.lang-tab.python.active{background:var(--python)}
+.lang-tab.js.active{background:#b8960a;color:#fff}.lang-tab.html.active{background:var(--html)}
+.lang-tab.other.active{background:var(--other)}
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+.module-card{background:var(--bg2);border:2px solid var(--border);border-radius:var(--rlg);padding:18px;cursor:pointer;transition:all .2s}
+.module-card:hover{transform:translateY(-3px);box-shadow:var(--sh-lg);border-color:var(--border2)}
+.module-card.done{border-color:rgba(0,200,120,.3)}
+.mc-num{font-size:9px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:7px}
+.mc-title{font-family:var(--font-d);font-size:16px;margin-bottom:5px;letter-spacing:.3px}
+.mc-desc{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:12px}
+.mc-prog{height:4px;background:var(--bg5);border-radius:2px;overflow:hidden;margin-bottom:11px}
+.mc-prog-fill{height:100%;border-radius:2px;transition:width .6s}
+.mc-footer{display:flex;align-items:center;justify-content:space-between}
+.mc-count{font-size:11px;color:var(--text3);font-weight:700}
+.mc-badge{font-size:10px;font-weight:800;padding:2px 9px;border-radius:8px}
+.mcb-done{background:rgba(0,200,120,.12);color:var(--green)}.mcb-new{background:rgba(45,156,255,.1);color:var(--blue)}.mcb-lock{background:var(--bg5);color:var(--text3)}
+
+/* ═══════════════════════════
+   LEADERBOARD PAGE
+═══════════════════════════ */
+.lb-wrap{max-width:740px;margin:0 auto;padding:24px 18px 60px}
+.lb-hero{border-radius:var(--rlg);padding:26px;margin-bottom:20px;background:linear-gradient(135deg,#f5a623,#ff6b35);position:relative;overflow:hidden}
+.lb-hero::after{content:'🏆';position:absolute;right:20px;bottom:-10px;font-size:90px;opacity:.15}
+.lb-hero-title{font-family:var(--font-d);font-size:26px;color:#fff;margin-bottom:5px;letter-spacing:.3px}
+.lb-hero-sub{font-size:13px;color:rgba(255,255,255,.85)}
+.lb-tabs{display:flex;gap:6px;margin-bottom:18px;background:var(--bg2);border:2px solid var(--border);border-radius:var(--r);padding:4px}
+.lb-tab{flex:1;padding:8px;border-radius:var(--rsm);border:none;background:none;cursor:pointer;font-family:var(--font);font-size:12px;font-weight:800;color:var(--text2);transition:all .15s}
+.lb-tab.active{background:linear-gradient(135deg,#f5a623,#ff6b35);color:#fff}
+.lb-tab:hover:not(.active){color:var(--text);background:var(--bg4)}
+.lb-podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px}
+.lb-podium-item{background:var(--bg2);border:2px solid var(--border);border-radius:var(--rlg);padding:16px;text-align:center;transition:all .2s}
+.lb-podium-item:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+.lb-podium-item.first{border-color:var(--gold);background:rgba(245,166,35,.05)}
+.lb-podium-item.second{border-color:var(--border2)}
+.lb-podium-item.third{border-color:var(--border2)}
+.lb-pod-medal{font-size:30px;margin-bottom:8px}
+.lb-pod-av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#ff6b35,#ff3d7a);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;overflow:hidden}
+.lb-pod-av img{width:100%;height:100%;object-fit:cover}
+.lb-pod-name{font-size:13px;font-weight:800;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-pod-xp{font-size:12px;font-weight:800;color:var(--gold)}
+.lb-list{display:flex;flex-direction:column;gap:7px}
+.lb-item{background:var(--bg2);border:2px solid var(--border);border-radius:var(--r);padding:12px 16px;display:flex;align-items:center;gap:13px;transition:all .18s}
+.lb-item:hover{border-color:var(--border2);transform:translateX(4px)}
+.lb-item.me{border-color:rgba(255,107,53,.3);background:rgba(255,107,53,.03)}
+.lb-rank{width:28px;font-size:14px;font-weight:900;color:var(--text3);text-align:center;flex-shrink:0}
+.lb-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ff6b35,#ff3d7a);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;flex-shrink:0;overflow:hidden}
+.lb-av img{width:100%;height:100%;object-fit:cover}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-name.you::after{content:' (toi)';color:var(--lua);font-size:11px}
+.lb-sub{font-size:11px;color:var(--text3)}
+.lb-score{font-size:15px;font-weight:900;color:var(--gold)}
+.lb-bar-wrap{width:80px;height:5px;background:var(--bg5);border-radius:3px;overflow:hidden}
+.lb-bar-fill{height:100%;background:linear-gradient(90deg,#f5a623,#ff6b35);border-radius:3px;transition:width .8s}
+.lb-empty{padding:40px;text-align:center;color:var(--text3);font-size:13px}
+
+/* ═══════════════════════════
+   PROFIL PAGE
+═══════════════════════════ */
+.profil-wrap{max-width:680px;margin:0 auto;padding:24px 18px 60px}
+.profil-hero{border-radius:var(--rlg);padding:26px;margin-bottom:20px;background:linear-gradient(135deg,#ff6b35,#ff3d7a,#9b59f7);position:relative;overflow:hidden}
+.profil-hero::after{content:'🏆';position:absolute;right:20px;bottom:-15px;font-size:90px;opacity:.12}
+.ph-top{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.ph-avatar{width:74px;height:74px;border-radius:50%;border:3px solid rgba(255,255,255,.4);background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;overflow:hidden;position:relative;cursor:pointer}
+.ph-avatar img{width:100%;height:100%;object-fit:cover}
+.ph-avatar-edit{position:absolute;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;border-radius:50%;font-size:18px}
+.ph-avatar:hover .ph-avatar-edit{display:flex}
+.ph-info{flex:1}
+.ph-name{font-family:var(--font-d);font-size:23px;color:#fff;margin-bottom:2px;letter-spacing:.3px}
+.ph-handle{font-size:12px;color:rgba(255,255,255,.7);margin-bottom:8px}
+.ph-xp-bar{height:7px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}
+.ph-xp-fill{height:100%;background:#fff;border-radius:4px;transition:width .8s}
+.ph-xp-lbl{font-size:10px;color:rgba(255,255,255,.7);margin-top:4px;font-weight:800}
+.ph-actions{display:flex;gap:8px}
+.ph-edit-btn{padding:7px 16px;border-radius:var(--r);border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:#fff;font-family:var(--font);font-size:12px;font-weight:800;cursor:pointer;transition:all .15s}
+.ph-edit-btn:hover{background:rgba(255,255,255,.25)}
+.ph-logout-btn{padding:7px 16px;border-radius:var(--r);border:1.5px solid rgba(255,255,255,.2);background:rgba(255,69,96,.2);color:#fff;font-family:var(--font);font-size:12px;font-weight:800;cursor:pointer;transition:all .15s}
+.ph-logout-btn:hover{background:rgba(255,69,96,.35)}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat-box{background:var(--bg2);border:2px solid var(--border);border-radius:var(--r);padding:15px;text-align:center;transition:all .2s}
+.stat-box:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--sh)}
+.stat-val{font-family:var(--font-d);font-size:24px;margin-bottom:3px;letter-spacing:.3px}
+.stat-lbl{font-size:11px;color:var(--text3);font-weight:700}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px}
+.badge-card{background:var(--bg2);border:2px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;transition:all .2s}
+.badge-card.earned{border-color:var(--gold);background:rgba(245,166,35,.04)}
+.badge-card.earned:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.badge-card.locked{opacity:.4}
+.badge-emoji{font-size:28px;margin-bottom:7px}
+.badge-name{font-size:12px;font-weight:800;margin-bottom:2px}
+.badge-desc{font-size:10px;color:var(--text3);line-height:1.4}
+
+/* ═══════════════════════════
+   QUIZ PAGE
+═══════════════════════════ */
+.quiz-wrap{max-width:720px;margin:0 auto;padding:24px 18px 60px}
+.quiz-hero{border-radius:var(--rlg);padding:24px;margin-bottom:20px;background:linear-gradient(135deg,#9b59f7,#6c3aed);position:relative;overflow:hidden}
+.quiz-hero::after{content:'🧠';position:absolute;right:20px;bottom:-10px;font-size:80px;opacity:.15}
+.quiz-hero-title{font-family:var(--font-d);font-size:24px;color:#fff;margin-bottom:5px;letter-spacing:.3px}
+.quiz-hero-sub{font-size:13px;color:rgba(255,255,255,.8)}
+.quiz-cats{display:flex;flex-direction:column;gap:9px}
+.quiz-cat{background:var(--bg2);border:2px solid var(--border);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:all .18s}
+.quiz-cat:hover{border-color:var(--border2);transform:translateX(6px);box-shadow:var(--sh)}
+.qc-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.qc-info{flex:1}.qc-title{font-size:14px;font-weight:800;margin-bottom:2px}.qc-meta{font-size:11px;color:var(--text3)}
+.qc-score{font-size:11px;font-weight:800;padding:3px 9px;border-radius:8px;background:rgba(0,200,120,.1);color:var(--green);flex-shrink:0}
+.qc-arrow{font-size:18px;color:var(--text3)}
+.quiz-active-wrap{max-width:680px;margin:0 auto;padding:24px 18px 60px;display:none}
+.qa-header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.qa-back{padding:7px 14px;border-radius:var(--rsm);border:2px solid var(--border);background:none;cursor:pointer;font-family:var(--font);font-size:12px;font-weight:800;color:var(--text2);transition:all .15s}
+.qa-back:hover{background:var(--bg4)}
+.qa-title{font-family:var(--font-d);font-size:16px;letter-spacing:.3px;flex:1}
+.qa-prog{height:8px;background:var(--bg5);border-radius:4px;overflow:hidden;margin-bottom:24px}
+.qa-prog-fill{height:100%;background:linear-gradient(90deg,#9b59f7,#6c3aed);border-radius:4px;transition:width .4s}
+.qa-card{background:var(--bg2);border:2px solid var(--border);border-radius:var(--rlg);padding:26px;margin-bottom:14px}
+.qa-num{font-size:11px;font-weight:800;color:var(--text3);margin-bottom:10px;letter-spacing:.5px}
+.qa-question{font-family:var(--font-d);font-size:20px;line-height:1.45;margin-bottom:20px;letter-spacing:.3px}
+.qa-options{display:flex;flex-direction:column;gap:8px}
+.qa-opt{padding:13px 16px;border-radius:var(--r);border:2px solid var(--border);background:var(--bg3);cursor:pointer;font-size:14px;font-weight:700;transition:all .18s;text-align:left;color:var(--text);width:100%}
+.qa-opt:hover:not(:disabled){border-color:var(--border2);background:var(--bg5);transform:translateX(4px)}
+.qa-opt.correct{border-color:var(--green)!important;background:rgba(0,200,120,.1)!important;color:var(--green)!important}
+.qa-opt.wrong{border-color:var(--red)!important;background:rgba(255,69,96,.1)!important;color:var(--red)!important}
+.qa-feedback{margin-top:14px;padding:13px 16px;border-radius:var(--r);font-size:13px;font-weight:700;display:none;line-height:1.5}
+.qa-feedback.show.ok{display:block;background:rgba(0,200,120,.08);color:var(--green);border:1.5px solid rgba(0,200,120,.2)}
+.qa-feedback.show.ko{display:block;background:rgba(255,69,96,.08);color:var(--red);border:1.5px solid rgba(255,69,96,.2)}
+.qa-next-btn{display:none;width:100%;margin-top:14px;padding:12px;border-radius:var(--r);border:none;background:linear-gradient(135deg,#9b59f7,#6c3aed);color:#fff;font-family:var(--font);font-size:14px;font-weight:800;cursor:pointer;transition:all .18s}
+.qa-next-btn:hover{opacity:.9;transform:translateY(-1px)}
+.qa-results{background:var(--bg2);border:2px solid var(--border);border-radius:var(--rlg);padding:32px;text-align:center;display:none}
+.qar-emoji{font-size:56px;margin-bottom:12px;display:block}.qar-title{font-family:var(--font-d);font-size:26px;margin-bottom:6px}
+.qar-score{font-size:32px;font-weight:900;margin-bottom:4px;color:var(--other)}.qar-sub{font-size:13px;color:var(--text2);margin-bottom:20px}
+.qar-retry{padding:11px 26px;border-radius:var(--r);border:none;background:linear-gradient(135deg,#9b59f7,#6c3aed);color:#fff;font-family:var(--font);font-size:13px;font-weight:800;cursor:pointer;transition:all .18s}
+.qar-retry:hover{opacity:.9}
+
+/* ═══════════════════════════
+   CHALLENGES PAGE
+═══════════════════════════ */
+.challenges-wrap{max-width:860px;margin:0 auto;padding:24px 18px 60px}
+.ch-hero{border-radius:var(--rlg);padding:24px;margin-bottom:20px;background:linear-gradient(135deg,#00c878,#00a060);position:relative;overflow:hidden}
+.ch-hero::after{content:'⚡';position:absolute;right:20px;bottom:-10px;font-size:80px;opacity:.15}
+.ch-hero-title{font-family:var(--font-d);font-size:24px;color:#fff;margin-bottom:5px;letter-spacing:.3px}
+.ch-hero-sub{font-size:13px;color:rgba(255,255,255,.85)}
+.ch-filters{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap}
+.ch-filter{padding:6px 14px;border-radius:20px;border:2px solid var(--border);background:var(--bg2);cursor:pointer;font-family:var(--font);font-size:12px;font-weight:800;color:var(--text2);transition:all .15s}
+.ch-filter:hover{border-color:var(--border2);color:var(--text)}
+.ch-filter.active{background:var(--green);border-color:var(--green);color:#fff}
+.challenges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+.challenge-card{background:var(--bg2);border:2px solid var(--border);border-radius:var(--rlg);padding:18px;cursor:pointer;transition:all .2s}
+.challenge-card:hover{transform:translateY(-3px);box-shadow:var(--sh-lg);border-color:var(--border2)}
+.challenge-card.solved{border-color:rgba(0,200,120,.3)}
+.cc-diff{font-size:10px;font-weight:900;padding:2px 9px;border-radius:8px;margin-bottom:9px;display:inline-block}
+.diff-easy{background:rgba(0,200,120,.12);color:var(--green)}.diff-medium{background:rgba(245,166,35,.12);color:var(--gold)}.diff-hard{background:rgba(255,69,96,.12);color:var(--red)}
+.cc-title{font-family:var(--font-d);font-size:16px;margin-bottom:5px;letter-spacing:.3px}
+.cc-desc{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:12px}
+.cc-footer{display:flex;align-items:center;justify-content:space-between}
+.cc-lang{font-size:11px;font-weight:800;color:var(--text3)}.cc-xp{font-size:11px;font-weight:800;padding:2px 9px;border-radius:8px;background:rgba(255,107,53,.1);color:var(--lua)}.cc-status{font-size:16px}
+.ch-editor-wrap{max-width:820px;margin:0 auto;padding:24px 18px 60px;display:none}
+.che-header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.che-back{padding:7px 14px;border-radius:var(--rsm);border:2px solid var(--border);background:none;cursor:pointer;font-family:var(--font);font-size:12px;font-weight:800;color:var(--text2);transition:all .15s}
+.che-back:hover{background:var(--bg4)}
+.che-title{font-family:var(--font-d);font-size:16px;flex:1;letter-spacing:.3px}
+.che-diff{font-size:10px;font-weight:900;padding:3px 10px;border-radius:8px}
+.che-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.che-left,.che-right{display:flex;flex-direction:column;gap:12px}
+.che-panel{background:var(--bg2);border:2px solid var(--border);border-radius:var(--r);overflow:hidden}
+.che-panel-hdr{padding:9px 14px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--text2)}
+.che-panel-dots{display:flex;gap:5px}
+.ced{width:9px;height:9px;border-radius:50%}
+.ced.r{background:#ff5f57}.ced.y{background:#febc2e}.ced.g{background:#28c840}
+.che-textarea{width:100%;min-height:220px;background:#1c1e2e;border:none;color:#e2e8f0;font-family:var(--font-mono);font-size:12.5px;padding:14px;outline:none;resize:vertical;line-height:1.7;tab-size:2}
+.che-textarea::placeholder{color:#3a3d55}
+.che-desc-text{padding:14px;font-size:13px;color:var(--text2);line-height:1.7}
+.che-desc-text strong{color:var(--text);font-weight:800}
+.che-output{min-height:80px;background:#0f1117;padding:12px 14px;font-family:var(--font-mono);font-size:12px;color:#86efac;line-height:1.6;white-space:pre-wrap}
+.che-output.error-out{color:#f87171}
+.che-actions{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border);background:var(--bg3)}
+.run-btn{flex:1;padding:9px;border-radius:var(--rsm);border:none;background:linear-gradient(135deg,#00c878,#00a060);color:#fff;font-family:var(--font);font-size:13px;font-weight:800;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px}
+.run-btn:hover{opacity:.9;transform:translateY(-1px)}
+.hint-btn{padding:9px 14px;border-radius:var(--rsm);border:2px solid var(--border2);background:none;color:var(--text2);font-family:var(--font);font-size:12px;font-weight:800;cursor:pointer;transition:all .15s}
+.hint-btn:hover{background:var(--bg4)}
+.success-bar{padding:11px 14px;background:rgba(0,200,120,.1);border-top:2px solid var(--green);color:var(--green);font-size:13px;font-weight:800;display:none;align-items:center;gap:8px}
+.success-bar.show{display:flex}
+@media(max-width:700px){.che-layout{grid-template-columns:1fr}}
+
+/* ═══════════════════════════
+   LESSON VIEWER
+═══════════════════════════ */
+.lesson-viewer{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column}
+.lesson-viewer.open{display:flex}
+.lv-topbar{height:52px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:14px;flex-shrink:0}
+.lv-close{width:32px;height:32px;border-radius:var(--rsm);border:2px solid var(--border);background:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--text2)}
+.lv-close:hover{background:var(--bg4)}
+.lv-title{font-family:var(--font-d);font-size:16px;letter-spacing:.3px;flex:1}
+.lv-prog-wrap{max-width:280px;width:100%}
+.lv-prog-bar{height:7px;background:var(--bg5);border-radius:4px;overflow:hidden}
+.lv-prog-fill{height:100%;background:linear-gradient(90deg,#ff6b35,#ff3d7a);border-radius:4px;transition:width .4s}
+.lv-prog-lbl{font-size:10px;font-weight:800;color:var(--text3);text-align:right;margin-top:3px}
+.lv-body{flex:1;overflow-y:auto;padding:28px 18px;max-width:780px;margin:0 auto;width:100%}
+.lv-body::-webkit-scrollbar{width:4px}
+.lv-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.step-wrap{animation:stepIn .3s ease}
+@keyframes stepIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.theory-card{background:var(--bg2);border:2px solid var(--border);border-radius:var(--rlg);padding:26px;margin-bottom:14px}
+.theory-title{font-family:var(--font-d);font-size:22px;margin-bottom:10px;letter-spacing:.3px}
+.theory-text{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:14px}
+.theory-text strong{color:var(--text);font-weight:800}
+.theory-text code{background:var(--bg5);padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:12px;color:var(--lua)}
+.code-block{background:#1c1e2e;border-radius:var(--r);margin:14px 0;position:relative;overflow:hidden}
+.code-block-hdr{padding:8px 14px;background:#14162a;border-bottom:1px solid #2a2d45;display:flex;align-items:center;justify-content:space-between}
+.code-lang-tag{font-size:10px;font-weight:800;color:#6b7aaa;letter-spacing:.5px;text-transform:uppercase}
+.code-copy{padding:3px 10px;border-radius:5px;border:1px solid #2a2d45;background:none;cursor:pointer;font-family:var(--font);font-size:10px;font-weight:800;color:#6b7aaa;transition:all .15s}
+.code-copy:hover{background:#2a2d45;color:#fff}
+.code-content{padding:16px;font-family:var(--font-mono);font-size:13px;line-height:1.75;overflow-x:auto;color:#e2e8f0}
+.kw{color:#c084fc}.fn{color:#60a5fa}.str{color:#86efac}.cm{color:#4b5563}.num{color:#fbbf24}.bi{color:#f472b6}.tag{color:#60a5fa}.attr{color:#86efac}
+.info-box{border-radius:var(--r);padding:12px 15px;margin:12px 0;display:flex;gap:10px}
+.info-box.tip{background:rgba(0,200,120,.07);border:1.5px solid rgba(0,200,120,.2)}
+.info-box.warn{background:rgba(245,166,35,.07);border:1.5px solid rgba(245,166,35,.2)}
+.info-box.roblox{background:rgba(255,107,53,.07);border:1.5px solid rgba(255,107,53,.2)}
+.info-box-ico{font-size:17px;flex-shrink:0;margin-top:1px}
+.info-box-body{font-size:13px;color:var(--text2);line-height:1.6}
+.info-box-body strong{color:var(--text)}
+.quiz-card{background:var(--bg2);border:2px solid var(--border);border-radius:var(--rlg);padding:26px}
+.quiz-card-q{font-family:var(--font-d);font-size:20px;margin-bottom:18px;line-height:1.4;letter-spacing:.2px}
+.quiz-opts{display:flex;flex-direction:column;gap:8px}
+.quiz-opt-btn{padding:13px 16px;border-radius:var(--r);border:2px solid var(--border);background:var(--bg3);cursor:pointer;font-size:14px;font-weight:700;transition:all .18s;text-align:left;color:var(--text);width:100%}
+.quiz-opt-btn:hover:not(:disabled){border-color:var(--border2);background:var(--bg5);transform:translateX(4px)}
+.quiz-opt-btn.correct{border-color:var(--green)!important;background:rgba(0,200,120,.1)!important;color:var(--green)!important}
+.quiz-opt-btn.wrong{border-color:var(--red)!important;background:rgba(255,69,96,.1)!important;color:var(--red)!important}
+.quiz-fb{margin-top:14px;padding:12px 15px;border-radius:var(--r);font-size:13px;font-weight:700;display:none;line-height:1.5}
+.quiz-fb.show.ok{display:block;background:rgba(0,200,120,.08);color:var(--green);border:1.5px solid rgba(0,200,120,.2)}
+.quiz-fb.show.ko{display:block;background:rgba(255,69,96,.08);color:var(--red);border:1.5px solid rgba(255,69,96,.2)}
+.practice-card{background:var(--bg2);border:2px solid var(--border);border-radius:var(--rlg);padding:26px}
+.practice-title{font-family:var(--font-d);font-size:19px;margin-bottom:7px;letter-spacing:.3px}
+.practice-desc{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:16px}
+.practice-editor{background:#1c1e2e;border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.pe-hdr{padding:8px 14px;background:#14162a;border-bottom:1px solid #2a2d45;display:flex;align-items:center;gap:8px}
+.pe-dots{display:flex;gap:5px}
+.practice-input{width:100%;min-height:140px;background:#1c1e2e;border:none;color:#e2e8f0;font-family:var(--font-mono);font-size:13px;padding:14px;outline:none;resize:vertical;line-height:1.75}
+.practice-input::placeholder{color:#3a3d55}
+.practice-btns{display:flex;gap:8px;margin-bottom:12px}
+.p-run-btn{flex:1;padding:10px;border-radius:var(--r);border:none;background:linear-gradient(135deg,#00c878,#00a060);color:#fff;font-family:var(--font);font-size:13px;font-weight:800;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px}
+.p-run-btn:hover{opacity:.9;transform:translateY(-1px)}
+.p-hint-btn{padding:10px 16px;border-radius:var(--r);border:2px solid var(--border2);background:none;color:var(--text2);font-family:var(--font);font-size:12px;font-weight:800;cursor:pointer;transition:all .15s}
+.p-hint-btn:hover{background:var(--bg4)}
+.p-output{background:#0f1117;border-radius:var(--rsm);padding:12px 14px;font-family:var(--font-mono);font-size:12px;color:#86efac;display:none;line-height:1.6;white-space:pre-wrap;margin-top:10px;border:1px solid #2a2d45}
+.p-output.show{display:block}.p-output.err{color:#f87171}
+.lv-footer{padding:14px 18px;background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.lv-prev-btn{padding:9px 20px;border-radius:var(--r);border:2px solid var(--border);background:none;cursor:pointer;font-family:var(--font);font-size:13px;font-weight:800;color:var(--text2);transition:all .15s}
+.lv-prev-btn:hover{background:var(--bg4)}.lv-prev-btn:disabled{opacity:.3;cursor:default}
+.lv-sp{flex:1}.lv-step-lbl{font-size:12px;font-weight:800;color:var(--text3)}
+.lv-next-btn{padding:9px 24px;border-radius:var(--r);border:none;background:linear-gradient(135deg,#ff6b35,#ff3d7a);color:#fff;font-family:var(--font);font-size:13px;font-weight:800;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:7px}
+.lv-next-btn:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,107,53,.35)}
+.lv-next-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ═══ MODALS ═══ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:2px solid var(--border);border-radius:var(--rlg);padding:30px;max-width:380px;width:100%;animation:popIn .35s cubic-bezier(.34,1.56,.64,1);box-shadow:var(--sh-lg);position:relative}
+@keyframes popIn{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
+.modal-x{position:absolute;top:13px;right:13px;width:27px;height:27px;border-radius:var(--rsm);border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:16px;transition:all .15s}
+.modal-x:hover{background:var(--bg4)}
+.modal-title{font-family:var(--font-d);font-size:20px;margin-bottom:4px;letter-spacing:.3px}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:18px}
+.modal-field{width:100%;padding:10px 13px;border-radius:var(--rsm);border:2px solid var(--border2);background:var(--bg3);color:var(--text);font-size:14px;outline:none;transition:border .18s;margin-bottom:10px}
+.modal-field:focus{border-color:var(--lua)}
+.modal-field::placeholder{color:var(--text3)}
+.modal-save-btn{width:100%;padding:11px;border-radius:var(--r);border:none;background:linear-gradient(135deg,#ff6b35,#ff3d7a);color:#fff;font-family:var(--font);font-size:13px;font-weight:800;cursor:pointer;transition:all .18s}
+.modal-save-btn:hover{opacity:.9;transform:translateY(-1px)}
+.cm-emoji{font-size:58px;margin-bottom:12px;display:block;text-align:center}
+.cm-title{font-family:var(--font-d);font-size:25px;margin-bottom:7px;letter-spacing:.3px;text-align:center}
+.cm-sub{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:18px;text-align:center}
+.cm-xp{display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,107,53,.1);color:var(--lua);font-size:16px;font-weight:900;padding:7px 18px;border-radius:20px;margin-bottom:20px}
+.cm-close{display:block;width:100%;padding:11px;border-radius:var(--r);border:none;background:linear-gradient(135deg,#ff6b35,#ff3d7a);color:#fff;font-family:var(--font);font-size:14px;font-weight:800;cursor:pointer;transition:all .18s}
+.cm-close:hover{opacity:.9}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:600;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{background:var(--bg2);border:2px solid var(--border);border-radius:var(--r);padding:10px 16px;font-size:13px;font-weight:700;box-shadow:var(--sh-md);display:flex;align-items:center;gap:8px;animation:toastIn .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes toastIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.toast.success{color:var(--green);border-color:rgba(0,200,120,.3)}
+.toast.error{color:var(--red);border-color:rgba(255,69,96,.3)}
+.toast.xp{color:var(--lua);border-color:rgba(255,107,53,.3)}
+.toast.info{color:var(--blue);border-color:rgba(45,156,255,.3)}
+
+@media(max-width:680px){
+  .sidebar{width:54px}.sidebar.w{width:54px}
+  .sb-brand-name,.nav-btn-lbl,.sb-xp-section,.sb-user-info{display:none!important}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .langs-grid{grid-template-columns:repeat(2,1fr)}
+  .modules-grid,.challenges-grid{grid-template-columns:1fr}
+  .lb-podium{grid-template-columns:1fr}
+  .che-layout{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ AUTH SCREEN ═══ -->
+<div class="screen active" id="authScreen">
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <div class="auth-brand-ico">📚</div>
+      <div class="auth-brand-name">CodeLearn</div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-title" id="authTitle">Connexion</div>
+      <div class="auth-sub" id="authSub">Apprends à coder avec des leçons interactives.</div>
+      <div class="auth-err" id="authErr"></div>
+      <button class="btn-google" onclick="loginGoogle()">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continuer avec Google
+      </button>
+      <div class="auth-divider">ou</div>
+      <input class="auth-field" type="text" id="authName" placeholder="Nom d'affichage" style="display:none">
+      <input class="auth-field" type="email" id="authEmail" placeholder="Email">
+      <input class="auth-field" type="password" id="authPass" placeholder="Mot de passe">
+      <button class="auth-submit" id="authSubmit" onclick="loginEmail()">Se connecter</button>
+      <div class="auth-switch" id="authSwitch">Pas de compte ? <span onclick="toggleAuth()">S'inscrire gratuitement</span></div>
+    </div>
+    <div class="auth-plan-hint">Plan <strong>Gratuit</strong> inclus : leçons illimitées, quiz, challenges, leaderboard<br>Aucune carte bancaire requise 🎉</div>
+  </div>
+</div>
+
+<!-- ═══ APP SCREEN ═══ -->
+<div class="screen" id="appScreen">
+  <div class="sidebar" id="sidebar">
+    <button class="sb-brand" onclick="toggleSB()">
+      <div class="sb-brand-ico">📚</div>
+      <div class="sb-brand-name">CodeLearn</div>
+    </button>
+    <div class="sb-section">
+      <div class="sb-section-lbl">Menu</div>
+      <button class="nav-btn active" id="nb-Home" onclick="goPage('Home',this)"><span class="nav-btn-ico">🏠</span><span class="nav-btn-lbl">Accueil</span></button>
+      <button class="nav-btn" id="nb-Learn" onclick="goPage('Learn',this)"><span class="nav-btn-ico">📖</span><span class="nav-btn-lbl">Apprendre</span></button>
+      <button class="nav-btn" id="nb-Quiz" onclick="goPage('Quiz',this)"><span class="nav-btn-ico">🧠</span><span class="nav-btn-lbl">Quiz</span></button>
+      <button class="nav-btn" id="nb-Challenges" onclick="goPage('Challenges',this)"><span class="nav-btn-ico">⚡</span><span class="nav-btn-lbl">Challenges</span></button>
+      <button class="nav-btn" id="nb-Leaderboard" onclick="goPage('Leaderboard',this)"><span class="nav-btn-ico">🏆</span><span class="nav-btn-lbl">Classement</span></button>
+      <button class="nav-btn" id="nb-Profil" onclick="goPage('Profil',this)"><span class="nav-btn-ico">👤</span><span class="nav-btn-lbl">Profil</span></button>
+    </div>
+    <div class="sb-fill"></div>
+    <div class="sb-xp-section">
+      <div class="sb-xp-top"><span>XP</span><span id="sbXpLbl">0/500</span></div>
+      <div class="sb-xp-bar"><div class="sb-xp-fill" id="sbXpFill" style="width:0%"></div></div>
+    </div>
+    <button class="sb-user-btn" onclick="goPage('Profil',document.getElementById('nb-Profil'))">
+      <div class="sb-avatar" id="sbAvatar">😊</div>
+      <div class="sb-user-info">
+        <div class="sb-user-name" id="sbUserName">...</div>
+        <div class="sb-user-level" id="sbUserLevel">Niveau 1</div>
+      </div>
+    </button>
+  </div>
+
+  <div class="main-area">
+    <div class="topbar">
+      <button class="tb-toggle" onclick="toggleSB()">☰</button>
+      <div class="tb-title" id="tbTitle">🏠 Accueil</div>
+      <div class="tb-spacer"></div>
+      <div class="tb-pills">
+        <div class="tb-pill pill-xp">⚡ <span id="tbXp">0</span> XP</div>
+        <div class="tb-pill pill-streak">🔥 <span id="tbStreak">0</span>j</div>
+        <div class="tb-pill pill-done">✅ <span id="tbDone">0</span></div>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <div class="page active" id="pageHome">
+      <div class="home-wrap">
+        <div class="hero-card">
+          <div class="hero-greeting" id="heroGreeting">Bonjour !</div>
+          <div class="hero-title" id="heroTitle">Apprends à coder 🚀</div>
+          <div class="hero-sub">Lua, Python, JavaScript, HTML et plus. Des leçons interactives, quiz et challenges t'attendent !</div>
+          <div class="hero-actions">
+            <button class="hero-btn hero-btn-primary" onclick="goPage('Learn',document.getElementById('nb-Learn'))">🚀 Apprendre</button>
+            <button class="hero-btn hero-btn-secondary" onclick="goPage('Leaderboard',document.getElementById('nb-Leaderboard'))">🏆 Classement</button>
+          </div>
+        </div>
+        <div class="section-hdr"><div class="section-title">🌍 Langages</div><button class="see-all-btn" onclick="goPage('Learn',document.getElementById('nb-Learn'))">Voir tout →</button></div>
+        <div class="langs-grid" id="langsGrid"></div>
+        <div class="section-hdr"><div class="section-title">📖 Leçons disponibles</div></div>
+        <div class="quick-lessons" id="quickLessons"></div>
+      </div>
+    </div>
+
+    <!-- LEARN -->
+    <div class="page" id="pageLearn">
+      <div class="learn-wrap">
+        <div class="lang-tabs" id="langTabs"></div>
+        <div class="modules-grid" id="modulesGrid"></div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="page" id="pageQuiz">
+      <div class="quiz-wrap" id="quizListWrap">
+        <div class="quiz-hero"><div class="quiz-hero-title">🧠 Quiz</div><div class="quiz-hero-sub">Teste tes connaissances !</div></div>
+        <div class="quiz-cats" id="quizCats"></div>
+      </div>
+      <div class="quiz-active-wrap" id="quizActiveWrap">
+        <div class="qa-header">
+          <button class="qa-back" onclick="closeQuizActive()">← Retour</button>
+          <div class="qa-title" id="qaTitle">Quiz</div>
+        </div>
+        <div class="qa-prog"><div class="qa-prog-fill" id="qaProgFill" style="width:0%"></div></div>
+        <div class="qa-card" id="qaCard"></div>
+        <div class="qa-results" id="qaResults">
+          <div class="qar-emoji" id="qarEmoji">🎉</div>
+          <div class="qar-title">Quiz terminé !</div>
+          <div class="qar-score" id="qarScore">0/0</div>
+          <div class="qar-sub" id="qarSub"></div>
+          <button class="qar-retry" onclick="retryQuiz()">🔄 Recommencer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHALLENGES -->
+    <div class="page" id="pageChallenges">
+      <div class="challenges-wrap" id="chListWrap">
+        <div class="ch-hero"><div class="ch-hero-title">⚡ Challenges</div><div class="ch-hero-sub">Résous des problèmes, gagne des XP</div></div>
+        <div class="ch-filters">
+          <button class="ch-filter active" onclick="filterCh('all',this)">Tous</button>
+          <button class="ch-filter" onclick="filterCh('easy',this)">🟢 Facile</button>
+          <button class="ch-filter" onclick="filterCh('medium',this)">🟡 Moyen</button>
+          <button class="ch-filter" onclick="filterCh('hard',this)">🔴 Difficile</button>
+        </div>
+        <div class="challenges-grid" id="challengesGrid"></div>
+      </div>
+      <div class="ch-editor-wrap" id="chEditorWrap">
+        <div class="che-header">
+          <button class="che-back" onclick="closeChallengeEditor()">← Retour</button>
+          <div class="che-title" id="cheTitle">Challenge</div>
+          <div class="che-diff" id="cheDiff"></div>
+        </div>
+        <div class="che-layout">
+          <div class="che-left">
+            <div class="che-panel">
+              <div class="che-panel-hdr"><div class="che-panel-dots"><div class="ced r"></div><div class="ced y"></div><div class="ced g"></div></div><span>Éditeur</span></div>
+              <textarea class="che-textarea" id="cheCode"></textarea>
+              <div class="che-actions">
+                <button class="run-btn" onclick="runChallenge()">▶ Exécuter</button>
+                <button class="hint-btn" onclick="showChallengeHint()">💡 Indice</button>
+              </div>
+            </div>
+            <div class="che-panel">
+              <div class="che-panel-hdr"><span>Sortie</span></div>
+              <div class="che-output" id="cheOutput" style="color:#3a3d55;font-style:italic">// Clique sur Exécuter</div>
+              <div class="success-bar" id="cheSuccess">✅ Réussi ! +<span id="cheXpReward">0</span> XP !</div>
+            </div>
+          </div>
+          <div class="che-right">
+            <div class="che-panel">
+              <div class="che-panel-hdr"><span>Description</span></div>
+              <div class="che-desc-text" id="cheDesc"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="page" id="pageLeaderboard">
+      <div class="lb-wrap">
+        <div class="lb-hero"><div class="lb-hero-title">🏆 Classement</div><div class="lb-hero-sub">Les meilleurs développeurs CodeLearn</div></div>
+        <div class="lb-tabs">
+          <button class="lb-tab active" onclick="switchLbTab('xp',this)">⚡ XP Global</button>
+          <button class="lb-tab" onclick="switchLbTab('lua',this)">🎮 Lua</button>
+          <button class="lb-tab" onclick="switchLbTab('python',this)">🐍 Python</button>
+          <button class="lb-tab" onclick="switchLbTab('js',this)">✨ JavaScript</button>
+        </div>
+        <div class="lb-podium" id="lbPodium"></div>
+        <div class="lb-list" id="lbList"></div>
+      </div>
+    </div>
+
+    <!-- PROFIL -->
+    <div class="page" id="pageProfil">
+      <div class="profil-wrap">
+        <div class="profil-hero">
+          <div class="ph-top">
+            <div class="ph-avatar" id="phAvatar" onclick="triggerAvatarUpload()">
+              <span id="phAvatarInner">😊</span>
+              <div class="ph-avatar-edit">✏️</div>
+            </div>
+            <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+            <div class="ph-info">
+              <div class="ph-name" id="phName">...</div>
+              <div class="ph-handle" id="phHandle">@...</div>
+              <div class="ph-xp-bar"><div class="ph-xp-fill" id="phXpFill" style="width:0%"></div></div>
+              <div class="ph-xp-lbl" id="phXpLbl">0 / 500 XP</div>
+            </div>
+          </div>
+          <div class="ph-actions">
+            <button class="ph-edit-btn" onclick="openModal('editProfilModal')">✏️ Modifier le profil</button>
+            <button class="ph-logout-btn" onclick="logout()">🚪 Déconnexion</button>
+          </div>
+        </div>
+        <div class="section-hdr" style="margin-bottom:12px"><div class="section-title">📊 Statistiques</div></div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="section-hdr" style="margin:18px 0 12px"><div class="section-title">🏅 Badges</div></div>
+        <div class="badges-grid" id="badgesGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LESSON VIEWER -->
+<div class="lesson-viewer" id="lessonViewer">
+  <div class="lv-topbar">
+    <button class="lv-close" onclick="closeLesson()">✕</button>
+    <div class="lv-title" id="lvTitle">Leçon</div>
+    <div class="lv-sp"></div>
+    <div class="lv-prog-wrap">
+      <div class="lv-prog-bar"><div class="lv-prog-fill" id="lvProgFill" style="width:0%"></div></div>
+      <div class="lv-prog-lbl" id="lvProgLbl">0 / 0</div>
+    </div>
+  </div>
+  <div class="lv-body" id="lvBody"></div>
+  <div class="lv-footer">
+    <button class="lv-prev-btn" id="lvPrev" onclick="lessonPrev()" disabled>← Précédent</button>
+    <div class="lv-sp"></div>
+    <div class="lv-step-lbl" id="lvStepLbl"></div>
+    <div class="lv-sp"></div>
+    <button class="lv-next-btn" id="lvNext" onclick="lessonNext()">Suivant →</button>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="completionOverlay">
+  <div class="modal">
+    <span class="cm-emoji">🎉</span>
+    <div class="cm-title">Leçon terminée !</div>
+    <div class="cm-sub" id="cmSub">Excellent !</div>
+    <div class="cm-xp">⚡ +<span id="cmXp">50</span> XP</div>
+    <button class="cm-close" onclick="closeOverlay('completionOverlay')">Continuer 🚀</button>
+  </div>
+</div>
+
+<div class="overlay" id="editProfilModal">
+  <div class="modal">
+    <button class="modal-x" onclick="closeOverlay('editProfilModal')">✕</button>
+    <div class="modal-title">Modifier le profil</div>
+    <div class="modal-sub">Personnalise ton profil CodeLearn</div>
+    <input class="modal-field" id="editName" placeholder="Nom d'affichage">
+    <input class="modal-field" id="editHandle" placeholder="@username (ex: blue_dev)">
+    <button class="modal-save-btn" onclick="saveProfile()">Sauvegarder</button>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// FIREBASE INIT
+// ═══════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyBr6QhQ86D6qbshMFgVBzyB7Z3EROstomA",
+  authDomain: "codelearn-3d07d.firebaseapp.com",
+  projectId: "codelearn-3d07d",
+  storageBucket: "codelearn-3d07d.firebasestorage.app",
+  messagingSenderId: "1031878064772",
+  appId: "1:1031878064772:web:875ba71e55ce520bd620d1"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// ═══════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════
+const LANGS = [
+  {id:'lua',name:'Lua / Roblox',icon:'🎮',color:'#ff6b35',desc:'Scripte des jeux Roblox'},
+  {id:'python',name:'Python',icon:'🐍',color:'#2d9cff',desc:'Parfait pour débuter'},
+  {id:'js',name:'JavaScript',icon:'✨',color:'#e8b800',desc:'Sites web interactifs'},
+  {id:'html',name:'HTML & CSS',icon:'🌐',color:'#ff3d7a',desc:'Crée des pages web'},
+  {id:'other',name:'Autres',icon:'⚡',color:'#9b59f7',desc:'Git, Terminal, SQL'},
+];
+
+const MODULES = {
+lua:[
+  {id:'lua_1',title:'Les Bases de Lua',desc:'Variables, types et opérateurs',xp:120,steps:[
+    {type:'theory',title:"Qu'est-ce que Lua ?",text:"<strong>Lua</strong> est le langage de programmation de <strong>Roblox Studio</strong>. Il est simple, rapide et très puissant pour créer des jeux !",code:"-- Mon premier script Lua !\nprint(\"Hello, Roblox !\")\nprint(\"Je code en Lua 🎮\")",lang:'lua',tip:"print() affiche du texte dans la console de Roblox Studio."},
+    {type:'theory',title:'Les Variables',text:"Une <strong>variable</strong> est une boîte qui stocke une valeur. En Lua on utilise le mot-clé <code>local</code>.",code:"local nom = \"Blue\"\nlocal age = 14\nlocal actif = true\nlocal rien = nil\n\nprint(nom)    -- Blue\nprint(age)    -- 14\nprint(actif)  -- true",lang:'lua',roblox:"Dans Roblox, utilise TOUJOURS local pour de meilleures performances !"},
+    {type:'quiz',q:'Comment déclarer une variable en Lua ?',opts:['var age = 14','int age = 14','local age = 14','age := 14'],correct:2,expl:'En Lua, on utilise le mot-clé "local" suivi du nom et de la valeur.'},
+    {type:'theory',title:'Les Types de données',text:"Lua a 4 types principaux : <strong>string</strong> (texte), <strong>number</strong> (nombre), <strong>boolean</strong> (vrai/faux) et <strong>nil</strong> (rien).",code:"local texte  = \"Bonjour\"   -- string\nlocal entier = 42          -- number\nlocal vrai   = true        -- boolean\nlocal vide   = nil         -- nil\n\nprint(type(texte))   -- string\nprint(type(entier))  -- number",lang:'lua'},
+    {type:'quiz',q:'Quel est le type de "true" en Lua ?',opts:['string','number','boolean','nil'],correct:2,expl:'"true" et "false" sont des booléens en Lua.'},
+    {type:'practice',title:'Crée tes variables !',desc:'Crée une variable <strong>score</strong> avec la valeur 100, une variable <strong>nom</strong> avec ton prénom, et affiche-les.',starter:'-- Crée tes variables ici\n\n',check:'print',hint:'local score = 100\nlocal nom = "TonPrenom"\nprint(score)\nprint(nom)',xp:30},
+  ]},
+  {id:'lua_2',title:'Conditions if/else',desc:'Prendre des décisions',xp:140,steps:[
+    {type:'theory',title:'La condition if',text:"<code>if</code> permet d'exécuter du code <strong>seulement si une condition est vraie</strong>. On termine avec <code>end</code>.",code:"local vie = 50\n\nif vie > 0 then\n  print(\"Le joueur est vivant !\")\nend\n\n-- Comparaisons : == ~= > < >= <=",lang:'lua'},
+    {type:'theory',title:'if / elseif / else',text:"On peut ajouter <strong>elseif</strong> pour plusieurs cas et <strong>else</strong> pour le cas par défaut.",code:"local score = 85\n\nif score >= 90 then\n  print(\"🌟 Excellent !\")\nelseif score >= 70 then\n  print(\"👍 Bien joué !\")  -- Ceci\nelseif score >= 50 then\n  print(\"😐 Passable\")\nelse\n  print(\"😢 Insuffisant\")\nend",lang:'lua',tip:"N'oublie pas le 'end' à la fin !"},
+    {type:'quiz',q:'Quel mot termine un bloc if en Lua ?',opts:['endif','close','stop','end'],correct:3,expl:'"end" termine tous les blocs en Lua.'},
+    {type:'practice',title:'Système de notes !',desc:'Affiche une appréciation selon une note : 90+ = "Excellent", 70+ = "Bien", 50+ = "Passable", sinon = "Insuffisant".',starter:'local note = 78\n-- Ton code ici\n',check:'print',hint:'if note >= 90 then print("Excellent")\nelseif note >= 70 then print("Bien") ...',xp:40},
+  ]},
+  {id:'lua_3',title:'Boucles for et while',desc:'Répéter des actions',xp:150,steps:[
+    {type:'theory',title:'La boucle for',text:"La boucle <code>for</code> répète un bloc de code un nombre <strong>défini</strong> de fois.",code:"for i = 1, 5 do\n  print(\"Tour : \" .. i)\nend\n\n-- Compte à rebours\nfor i = 10, 1, -1 do\n  print(i)\nend\nprint(\"🚀 Décollage !\")",lang:'lua'},
+    {type:'theory',title:'for avec tables',text:"On utilise <code>ipairs()</code> ou <code>pairs()</code> pour parcourir les tables.",code:"local joueurs = {\"Blue\", \"Alice\", \"Bob\"}\n\nfor i, joueur in ipairs(joueurs) do\n  print(i, joueur)\nend\n-- 1  Blue\n-- 2  Alice\n-- 3  Bob",lang:'lua',roblox:"Dans Roblox : for _, p in pairs(game.Players:GetPlayers()) do ... end"},
+    {type:'quiz',q:'Quelle fonction parcourt une table dans l\'ordre en Lua ?',opts:['pairs()','loop()','ipairs()','foreach()'],correct:2,expl:'"ipairs()" parcourt une table dans l\'ordre (1, 2, 3...)'},
+    {type:'practice',title:'Table de multiplication !',desc:'Affiche la table de 7 (de 7×1 à 7×10) avec une boucle for.',starter:'for i = 1, 10 do\n  -- Ton code ici\nend',check:'print',hint:'print("7 x " .. i .. " = " .. 7*i)',xp:40},
+  ]},
+  {id:'lua_4',title:'Fonctions',desc:'Code réutilisable',xp:160,steps:[
+    {type:'theory',title:'Créer une fonction',text:"Une <strong>fonction</strong> est un bloc de code réutilisable. On la définit avec <code>function</code>.",code:"local function saluer(nom)\n  print(\"Bonjour, \" .. nom .. \" !\")\nend\n\nsaluer(\"Blue\")   -- Bonjour, Blue !\nsaluer(\"Roblox\") -- Bonjour, Roblox !",lang:'lua'},
+    {type:'theory',title:'Retourner une valeur',text:"Une fonction peut <strong>retourner</strong> une valeur avec <code>return</code>.",code:"local function additionner(a, b)\n  return a + b\nend\n\nlocal resultat = additionner(5, 3)\nprint(resultat)  -- 8",lang:'lua'},
+    {type:'quiz',q:'Quel mot-clé retourne une valeur en Lua ?',opts:['give','output','return','send'],correct:2,expl:'"return" envoie une valeur depuis une fonction.'},
+    {type:'theory',title:'Fonctions Roblox',text:"Dans Roblox tu connectes des fonctions à des <strong>événements</strong>.",code:"local Players = game:GetService(\"Players\")\n\nlocal function onJoined(player)\n  print(player.Name .. \" rejoint !\")\nend\n\nPlayers.PlayerAdded:Connect(onJoined)",lang:'lua',roblox:":Connect() est fondamental dans Roblox — il lie une fonction à un événement !"},
+    {type:'practice',title:'Calculatrice Lua !',desc:'Crée une fonction <strong>calculer(a, b, op)</strong> qui retourne le résultat (+, -, *, /).',starter:'local function calculer(a, b, op)\n  -- Ton code\nend\n\nprint(calculer(10, 5, "+"))  -- 15\nprint(calculer(10, 5, "*"))  -- 50',check:'15',hint:'if op == "+" then return a + b\nelseif op == "-" then return a - b\netc.',xp:60},
+  ]},
+],
+python:[
+  {id:'py_1',title:'Introduction Python',desc:'Variables, print et types',xp:110,steps:[
+    {type:'theory',title:'Bienvenue en Python !',text:"<strong>Python</strong> est le langage le plus populaire. Simple et puissant — utilisé en IA, web, science et jeux !",code:"# Mon premier programme Python !\nprint(\"Hello, World!\")\nprint(\"Je code en Python 🐍\")",lang:'python',tip:"En Python, les commentaires commencent par # (au lieu de -- en Lua)."},
+    {type:'theory',title:'Variables Python',text:"En Python, pas besoin de mot-clé — tu écris directement le nom et la valeur.",code:"nom = \"Alice\"\nage = 16\nnote = 18.5\nest_etudiant = True  # Majuscule !\nvide = None\n\nprint(nom)   # Alice\nprint(type(nom))  # <class 'str'>",lang:'python',warn:"En Python, True/False/None commencent par une majuscule !"},
+    {type:'quiz',q:'Comment afficher "Bonjour" en Python ?',opts:['console.log("Bonjour")','print("Bonjour")','echo("Bonjour")','display("Bonjour")'],correct:1,expl:'"print()" est la fonction d\'affichage standard en Python.'},
+    {type:'theory',title:'Les listes Python',text:"Une <strong>liste</strong> peut contenir plusieurs valeurs.",code:"fruits = [\"pomme\", \"banane\", \"cerise\"]\n\nprint(fruits[0])  # pomme (index 0)\nprint(fruits[-1]) # cerise (dernier)\n\nfruits.append(\"mangue\")  # ajouter\nprint(len(fruits))  # 4",lang:'python'},
+    {type:'practice',title:'Ta liste Python !',desc:'Crée une liste <strong>jeux</strong> avec 3 jeux, ajoute un 4ème avec append() et affiche-la.',starter:'jeux = []\n\n# Ajoute 4 jeux Roblox\n\n# Affiche\n',check:'print',hint:'jeux = ["Jeu1", "Jeu2", "Jeu3"]\njeux.append("Jeu4")\nprint(jeux)',xp:30},
+  ]},
+  {id:'py_2',title:'Conditions & Boucles',desc:'if, for, while',xp:130,steps:[
+    {type:'theory',title:'Les conditions Python',text:"En Python, <strong>l\'indentation est obligatoire</strong> ! On utilise <code>if</code>, <code>elif</code>, <code>else</code>.",code:"age = 15\n\nif age >= 18:\n    print(\"Adulte\")\nelif age >= 13:\n    print(\"Ado\")  # S'affiche\nelse:\n    print(\"Enfant\")",lang:'python',warn:"L'indentation (4 espaces) est OBLIGATOIRE en Python !"},
+    {type:'quiz',q:'Comment s\'écrit "elseif" en Python ?',opts:['elseif','elsif','elif','else if'],correct:2,expl:'En Python "elseif" s\'écrit "elif".'},
+    {type:'theory',title:'La boucle for',text:"<code>for</code> avec <code>range()</code> pour les nombres, ou directement sur une liste.",code:"# range(5) = 0,1,2,3,4\nfor i in range(5):\n    print(i)\n\n# Sur une liste\nfruits = [\"pomme\", \"banane\"]\nfor fruit in fruits:\n    print(fruit)",lang:'python'},
+    {type:'practice',title:'FizzBuzz !',desc:'Affiche 1 à 20. Multiples de 3 = "Fizz", de 5 = "Buzz", des deux = "FizzBuzz".',starter:'for i in range(1, 21):\n    # Ton code\n    pass',check:'FizzBuzz',hint:'if i % 3 == 0 and i % 5 == 0: print("FizzBuzz")\nelif i % 3 == 0: print("Fizz")\nelif i % 5 == 0: print("Buzz")\nelse: print(i)',xp:50},
+  ]},
+],
+js:[
+  {id:'js_1',title:'JavaScript Bases',desc:'Variables, fonctions, DOM',xp:110,steps:[
+    {type:'theory',title:'JavaScript — Le Web',text:"<strong>JavaScript</strong> rend les pages web interactives. C'est le seul langage du navigateur !",code:"// Variables\nlet nom = \"Alice\";    // modifiable\nconst PI = 3.14;      // constante\n\n// Afficher\nconsole.log(\"Hello !\");\nconsole.log(nom + \" arrive !\");",lang:'js'},
+    {type:'theory',title:'Fonctions JS',text:"Deux façons de créer des fonctions en JS moderne.",code:"// Classique\nfunction saluer(nom) {\n    return \"Bonjour \" + nom;\n}\n\n// Arrow function (ES6)\nconst ajouter = (a, b) => a + b;\n\nconsole.log(saluer(\"Bob\"));  // Bonjour Bob\nconsole.log(ajouter(3, 4)); // 7",lang:'js'},
+    {type:'quiz',q:'Différence entre let et const ?',opts:['Aucune','let modifiable, const fixe','const modifiable, let fixe','let est global'],correct:1,expl:'"let" peut être réassigné. "const" est une constante immuable.'},
+    {type:'practice',title:'Calculatrice JS !',desc:'Crée une arrow function <strong>mult</strong> qui multiplie deux nombres et affiche 7 × 8.',starter:'const mult = (a, b) => {\n    // ton code\n}\nconsole.log(mult(7, 8));',check:'56',hint:'return a * b;',xp:35},
+  ]},
+],
+html:[
+  {id:'html_1',title:'HTML Fondamentaux',desc:'Structure web',xp:100,steps:[
+    {type:'theory',title:'C\'est quoi le HTML ?',text:"HTML est le <strong>squelette</strong> d'une page web. Des <strong>balises</strong> qui s'ouvrent et se ferment.",code:"<!DOCTYPE html>\n<html lang=\"fr\">\n  <head>\n    <title>Ma Page</title>\n  </head>\n  <body>\n    <h1>Mon Titre</h1>\n    <p>Mon paragraphe.</p>\n    <a href=\"#\">Un lien</a>\n  </body>\n</html>",lang:'html'},
+    {type:'quiz',q:'Quelle balise crée le plus grand titre ?',opts:['<title>','<h6>','<h1>','<header>'],correct:2,expl:'<h1> est le plus grand titre, <h6> le plus petit.'},
+    {type:'practice',title:'Ta première page !',desc:'Crée une page avec un <strong>&lt;h1&gt;</strong> "CodeLearn" et un <strong>&lt;p&gt;</strong> de description.',starter:'<!DOCTYPE html>\n<html>\n<body>\n  <!-- Ton code -->\n</body>\n</html>',check:'CodeLearn',hint:'<h1>CodeLearn</h1>\n<p>J\'apprends le HTML !</p>',xp:30},
+  ]},
+],
+other:[
+  {id:'git_1',title:'Git & GitHub',desc:'Contrôle de version',xp:100,steps:[
+    {type:'theory',title:'Git — Historique du code',text:"<strong>Git</strong> sauvegarde l'historique de ton code et permet de travailler en équipe !",code:"git init              # Initialiser\ngit add .             # Préparer\ngit commit -m \"msg\"  # Sauvegarder\ngit push              # Envoyer\ngit pull              # Récupérer\ngit status            # État",lang:'bash',tip:"GitHub est gratuit et incontournable !"},
+    {type:'quiz',q:'Quelle commande crée un point de sauvegarde ?',opts:['git save','git push','git commit','git store'],correct:2,expl:'"git commit" crée un snapshot local avec un message.'},
+  ]},
+],
+};
+
+const QUIZZES = [
+  {id:'q_lua',title:'Quiz Lua / Roblox',icon:'🎮',color:'#ff6b35',bg:'rgba(255,107,53,.1)',questions:[
+    {q:'Comment déclarer une variable en Lua ?',opts:['var x = 5','let x = 5','local x = 5','int x = 5'],a:2,expl:'En Lua, "local" est le mot-clé pour déclarer une variable.'},
+    {q:'Quel mot termine un bloc "if" en Lua ?',opts:['endif','close','end','stop'],a:2,expl:'"end" termine tous les blocs en Lua.'},
+    {q:'Comment afficher du texte en Lua ?',opts:['console.log()','echo()','print()','show()'],a:2,expl:'"print()" affiche dans la console Lua/Roblox.'},
+    {q:'Comment concaténer deux strings en Lua ?',opts:['+','&','..','||'],a:2,expl:'En Lua, ".." concatène les chaînes.'},
+    {q:'Syntaxe correcte pour une fonction Lua ?',opts:['function() {}','def nom():','local function nom() end','function nom() {end}'],a:2,expl:'Syntaxe Lua : local function nom(params) ... end'},
+    {q:'"Différent de" en Lua s\'écrit ?',opts:['!=','<>','~=','=/='],a:2,expl:'En Lua, "différent de" s\'écrit ~='},
+    {q:'Dans Roblox, comment connecter une fonction à un événement ?',opts:[':Listen()','on()','.addEventListener()',':Connect()'],a:3,expl:'Dans Roblox, on utilise :Connect() pour les événements.'},
+    {q:'Quelle boucle utilise pairs() en Lua ?',opts:['while','repeat','for générique','for numérique'],a:2,expl:'La boucle "for générique" utilise pairs() ou ipairs().'},
+  ]},
+  {id:'q_python',title:'Quiz Python',icon:'🐍',color:'#2d9cff',bg:'rgba(45,156,255,.1)',questions:[
+    {q:'Comment afficher "Bonjour" en Python ?',opts:['console.log("Bonjour")','print("Bonjour")','echo "Bonjour"','display("Bonjour")'],a:1,expl:'"print()" est la fonction d\'affichage en Python.'},
+    {q:'"elseif" en Python s\'écrit ?',opts:['elseif','elsif','elif','else if'],a:2,expl:'En Python "elseif" s\'écrit "elif".'},
+    {q:'Comment créer une liste vide en Python ?',opts:['list = {}','list = ()','list = []','list = new []'],a:2,expl:'Les listes Python utilisent des crochets [].'},
+    {q:'Quelle fonction retourne la taille d\'une liste ?',opts:['size()','count()','length()','len()'],a:3,expl:'"len()" retourne la taille.'},
+    {q:'Comment ajouter à la fin d\'une liste ?',opts:['list.add()','list.push()','list.append()','list.insert()'],a:2,expl:'"list.append(element)" ajoute à la fin.'},
+    {q:'range(5) donne ?',opts:['1,2,3,4,5','0,1,2,3,4','1,2,3,4','0,1,2,3,4,5'],a:1,expl:'"range(5)" génère 0, 1, 2, 3, 4.'},
+    {q:'Définir une fonction en Python ?',opts:['function nom():','def nom():','fun nom():','void nom():'],a:1,expl:'En Python, on définit avec "def nom():"'},
+    {q:'"None" en Python c\'est ?',opts:['0','false','null','absence de valeur'],a:3,expl:'"None" représente l\'absence de valeur.'},
+  ]},
+  {id:'q_js',title:'Quiz JavaScript',icon:'✨',color:'#e8b800',bg:'rgba(232,184,0,.1)',questions:[
+    {q:'let vs const en JS ?',opts:['Aucune différence','let modifiable, const non','const modifiable, let non','let est global'],a:1,expl:'"let" peut changer. "const" est fixe.'},
+    {q:'Afficher dans la console JS ?',opts:['print()','console.log()','log()','display()'],a:1,expl:'"console.log()" affiche dans la console.'},
+    {q:'Syntaxe arrow function ?',opts:['function()=>{}','const f = (x) => x','f -> x: x','fun f(x) => x'],a:1,expl:'const f = (params) => expression'},
+    {q:'Ajouter à la fin d\'un tableau JS ?',opts:['array.add()','array.push()','array.append()','array.insert()'],a:1,expl:'"array.push()" ajoute à la fin.'},
+    {q:'Opérateur qui compare valeur ET type ?',opts:['==','=','===','!='],a:2,expl:'"===" compare la valeur ET le type.'},
+    {q:'1er élément d\'un tableau JS ?',opts:['array[1]','array[0]','array.first()','array.get(0)'],a:1,expl:'Les indices commencent à 0.'},
+  ]},
+  {id:'q_html',title:'Quiz HTML & CSS',icon:'🌐',color:'#ff3d7a',bg:'rgba(255,61,122,.1)',questions:[
+    {q:'Plus grand titre en HTML ?',opts:['<title>','<h6>','<h1>','<header>'],a:2,expl:'<h1> est le plus grand, <h6> le plus petit.'},
+    {q:'Balise pour un lien ?',opts:['<link>','<a>','<href>','<url>'],a:1,expl:'<a href="url">texte</a> crée un lien.'},
+    {q:'Commentaire en CSS ?',opts:['// comment','-- comment','/* comment */','# comment'],a:2,expl:'En CSS : /* commentaire */'},
+    {q:'Propriété CSS pour couleur du texte ?',opts:['text-color','font-color','color','foreground'],a:2,expl:'"color" change la couleur du texte.'},
+    {q:'Liste non ordonnée en HTML ?',opts:['<ol>','<li>','<ul>','<list>'],a:2,expl:'<ul> = liste à puces. <ol> = liste numérotée.'},
+  ]},
+];
+
+const CHALLENGES = [
+  {id:'c1',title:'Hello World Lua',desc:'Affiche "Hello World!" en Lua.',diff:'easy',lang:'Lua',xp:20,starter:'-- Ton code\n',check:'Hello',hint:'print("Hello World!")'},
+  {id:'c2',title:'Somme 1 à 10',desc:'Calcule et affiche la somme de 1 à 10 avec une boucle for.',diff:'easy',lang:'Lua',xp:30,starter:'local total = 0\nfor i = 1, 10 do\n    -- Ajoute i\nend\nprint(total)',check:'55',hint:'total = total + i à l\'intérieur de la boucle'},
+  {id:'c3',title:'Pair ou Impair',desc:'Détermine si 17 est pair ou impair.',diff:'easy',lang:'Python',xp:25,starter:'n = 17\n# Affiche "Pair" ou "Impair"\n',check:'Impair',hint:'if n % 2 == 0: print("Pair")\nelse: print("Impair")'},
+  {id:'c4',title:'Maximum de 3',desc:'Trouve le maximum de 42, 17, 88.',diff:'easy',lang:'Python',xp:30,starter:'a, b, c = 42, 17, 88\n# Trouve le max\n',check:'88',hint:'print(max(a, b, c))'},
+  {id:'c5',title:'FizzBuzz',desc:'1 à 15 : multiples de 3→Fizz, de 5→Buzz, des deux→FizzBuzz.',diff:'medium',lang:'Python',xp:55,starter:'for i in range(1, 16):\n    pass',check:'FizzBuzz',hint:'if i%3==0 and i%5==0: FizzBuzz\nelif i%3==0: Fizz\nelif i%5==0: Buzz'},
+  {id:'c6',title:'Fibonacci',desc:'Affiche les 10 premiers nombres de Fibonacci.',diff:'medium',lang:'Lua',xp:65,starter:'local a, b = 0, 1\nfor i = 1, 10 do\n    -- affiche et avance\nend',check:'34',hint:'print(a) puis a, b = b, a+b'},
+  {id:'c7',title:'Inverser une chaîne',desc:'Inverse "Bonjour" → "ruojnoB".',diff:'medium',lang:'Python',xp:50,starter:'texte = "Bonjour"\n# Inverse et affiche\n',check:'ruojnoB',hint:'print(texte[::-1])'},
+  {id:'c8',title:'Factorielle',desc:'5! = 120 avec une fonction récursive.',diff:'hard',lang:'JavaScript',xp:100,starter:'function factorielle(n) {\n    // récursif\n}\nconsole.log(factorielle(5));',check:'120',hint:'if (n <= 1) return 1;\nreturn n * factorielle(n-1);'},
+  {id:'c9',title:'Compter voyelles',desc:'Compte les voyelles dans "Hello World" (= 3).',diff:'hard',lang:'Python',xp:80,starter:'texte = "Hello World"\nvoyelles = "aeiouAEIOU"\ncompteur = 0\n# Ton code\nprint(compteur)',check:'3',hint:'for lettre in texte:\n    if lettre in voyelles:\n        compteur += 1'},
+];
+
+const BADGES = [
+  {id:'first_step',emoji:'🎯',name:'Premier pas',desc:'Commence ta 1ère leçon'},
+  {id:'first_done',emoji:'✅',name:'Complété !',desc:'Finis ta 1ère leçon'},
+  {id:'quiz_king',emoji:'🧠',name:'Quiz King',desc:'Score parfait à un quiz'},
+  {id:'challenger',emoji:'⚡',name:'Challenger',desc:'5 challenges réussis'},
+  {id:'streak_3',emoji:'🔥',name:'En feu !',desc:'3 jours consécutifs'},
+  {id:'xp_100',emoji:'⭐',name:'100 XP',desc:'Atteins 100 XP'},
+  {id:'xp_500',emoji:'💫',name:'500 XP',desc:'Atteins 500 XP'},
+  {id:'xp_1000',emoji:'🌟',name:'1000 XP',desc:'Atteins 1000 XP'},
+  {id:'lua_done',emoji:'🎮',name:'Lua Master',desc:'Tous les modules Lua'},
+  {id:'python_done',emoji:'🐍',name:'Pythoniste',desc:'Tous les modules Python'},
+  {id:'polyglot',emoji:'🌍',name:'Polyglotte',desc:'Commence 4 langages'},
+];
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let ME = null, USER = {};
+let S = { xp:0,level:1,streak:0,lessonsCompleted:0,completedModules:[],completedChallenges:[],earnedBadges:[],quizBest:{},lastVisit:null,activeLang:'lua' };
+let curLesson=null,curStep=0,quizAnswered=false,canNext=true;
+let curQuiz=null,curQuizQ=0,curQuizScore=0;
+let curChallenge=null;
+let lbTab='xp';
+let isSignup=false;
+
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;')}
+function esc2(s){return String(s).replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ═══════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════
+window.loginGoogle = async () => {
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await auth.signInWithPopup(provider);
+  } catch(e) { showAuthErr(e.message); }
+};
+
+window.loginEmail = async () => {
+  const email = el('authEmail').value.trim();
+  const pass = el('authPass').value;
+  const name = el('authName').value.trim();
+  if (!email||!pass) { showAuthErr('Remplis tous les champs'); return; }
+  try {
+    if (isSignup) {
+      if (!name) { showAuthErr('Entre un nom'); return; }
+      const cred = await auth.createUserWithEmailAndPassword(email,pass);
+      await cred.user.updateProfile({displayName:name});
+      await initUserDoc(cred.user);
+    } else {
+      await auth.signInWithEmailAndPassword(email,pass);
+    }
+  } catch(e) {
+    const msgs = {'auth/user-not-found':'Compte introuvable','auth/wrong-password':'Mot de passe incorrect','auth/email-already-in-use':'Email déjà utilisé','auth/weak-password':'Mot de passe trop court','auth/invalid-credential':'Email ou mot de passe incorrect'};
+    showAuthErr(msgs[e.code]||e.message);
+  }
+};
+
+window.toggleAuth = () => {
+  isSignup=!isSignup;
+  el('authTitle').textContent=isSignup?'Créer un compte':'Connexion';
+  el('authSub').textContent=isSignup?'Rejoins CodeLearn gratuitement.':'Apprends à coder avec des leçons interactives.';
+  el('authSubmit').textContent=isSignup?"S'inscrire":'Se connecter';
+  el('authSwitch').innerHTML=isSignup?"Déjà un compte ? <span onclick='toggleAuth()'>Se connecter</span>":"Pas de compte ? <span onclick='toggleAuth()'>S'inscrire gratuitement</span>";
+  el('authName').style.display=isSignup?'block':'none';
+  el('authErr').classList.remove('show');
+};
+
+function showAuthErr(msg){el('authErr').textContent=msg;el('authErr').classList.add('show');}
+
+async function initUserDoc(user) {
+  const ref = db.collection('cl_users').doc(user.uid);
+  const snap = await ref.get();
+  if (!snap.exists) {
+    const initData = {
+      name:user.displayName||'Développeur',
+      handle:'@'+(user.email||'').split('@')[0]+(Math.floor(Math.random()*999)),
+      email:user.email||'',
+      photoURL:user.photoURL||null,
+      xp:0,level:1,streak:0,lessonsCompleted:0,
+      completedModules:[],completedChallenges:[],earnedBadges:[],quizBest:{},
+      lastVisit:null,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    };
+    await ref.set(initData);
+  } else {
+    await ref.update({lastSeen:firebase.firestore.FieldValue.serverTimestamp()});
+  }
+}
+
+window.logout = async () => { await auth.signOut(); };
+
+window.saveProfile = async () => {
+  if (!ME) return;
+  const name = el('editName').value.trim();
+  const handle = el('editHandle').value.trim();
+  const updates = {};
+  if (name) updates.name=name;
+  if (handle) updates.handle=handle.startsWith('@')?handle:'@'+handle;
+  if (Object.keys(updates).length) {
+    await db.collection('cl_users').doc(ME.uid).update(updates);
+    Object.assign(USER,updates);
+    if (name) await ME.updateProfile({displayName:name});
+    updateUI(); renderProfil();
+    closeOverlay('editProfilModal');
+    toast('Profil mis à jour !','success');
+  }
+};
+
+window.triggerAvatarUpload = () => el('avatarInput').click();
+window.uploadAvatar = async (input) => {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const dataUrl = e.target.result;
+    USER.photoURL = dataUrl;
+    await db.collection('cl_users').doc(ME.uid).update({photoURL:dataUrl});
+    updateAvatarUI();
+    toast('Photo mise à jour !','success');
+  };
+  reader.readAsDataURL(file);
+  input.value='';
+};
+
+auth.onAuthStateChanged(async (user) => {
+  if (user) {
+    ME=user;
+    await initUserDoc(user);
+    const snap = await db.collection('cl_users').doc(user.uid).get();
+    if (snap.exists) { USER=snap.data()||{}; Object.assign(S,USER); }
+    // Streak check
+    const today=new Date().toDateString();
+    if (S.lastVisit!==today) {
+      const yesterday=new Date(Date.now()-86400000).toDateString();
+      S.streak=S.lastVisit===yesterday?S.streak+1:1;
+      S.lastVisit=today;
+      await syncToFirestore();
+      if (S.streak>1) setTimeout(()=>toast('🔥 Streak: '+S.streak+' jours !','info'),800);
+    }
+    el('authScreen').classList.remove('active');
+    el('appScreen').classList.add('active');
+    updateUI();
+    renderHome();
+    renderQuizCats();
+    renderChallenges();
+  } else {
+    ME=null;
+    el('appScreen').classList.remove('active');
+    el('authScreen').classList.add('active');
+  }
+});
+
+async function syncToFirestore() {
+  if (!ME) return;
+  const data = {
+    xp:S.xp,level:S.level,streak:S.streak,lessonsCompleted:S.lessonsCompleted,
+    completedModules:S.completedModules,completedChallenges:S.completedChallenges,
+    earnedBadges:S.earnedBadges,quizBest:S.quizBest,lastVisit:S.lastVisit
+  };
+  await db.collection('cl_users').doc(ME.uid).update(data);
+}
+
+// ═══════════════════════════════════════════════════
+// XP & LEVELS
+// ═══════════════════════════════════════════════════
+function getLevel(xp){return Math.floor(Math.sqrt(xp/40))+1}
+function levelXp(l){return Math.pow(l-1,2)*40}
+function nextXp(l){return Math.pow(l,2)*40}
+function levelTitle(l){return ['','Débutant','Apprenti','Codeur','Dev Junior','Dev Senior','Expert','Maître','Légende'][Math.min(l,8)]||'Pro'}
+
+function updateUI() {
+  const name=USER.name||ME?.displayName||'Développeur';
+  const lv=getLevel(S.xp);S.level=lv;
+  const cur=levelXp(lv),nxt=nextXp(lv);
+  const pct=Math.max(0,Math.min(100,Math.round((S.xp-cur)/(nxt-cur)*100)));
+  el('sbXpLbl').textContent=(S.xp-cur)+'/'+(nxt-cur);
+  el('sbXpFill').style.width=pct+'%';
+  el('sbUserName').textContent=name;
+  el('sbUserLevel').textContent='Niveau '+lv;
+  el('tbXp').textContent=S.xp;
+  el('tbStreak').textContent=S.streak;
+  el('tbDone').textContent=S.lessonsCompleted;
+  updateAvatarUI();
+}
+
+function updateAvatarUI() {
+  const photo=USER.photoURL||ME?.photoURL;
+  const name=USER.name||ME?.displayName||'?';
+  const sbAv=el('sbAvatar');
+  if (photo) sbAv.innerHTML=`<img src="${photo}" alt="">`;
+  else sbAv.textContent=name.charAt(0).toUpperCase();
+}
+
+async function addXP(amount) {
+  const oldLv=getLevel(S.xp);
+  S.xp+=amount;
+  const newLv=getLevel(S.xp);S.level=newLv;
+  if (newLv>oldLv) toast('🎉 Niveau '+newLv+' ! '+levelTitle(newLv),'xp');
+  updateUI();
+  checkBadges();
+  await syncToFirestore();
+}
+
+function checkBadges() {
+  const earn=(id)=>{
+    if (!S.earnedBadges.includes(id)){
+      S.earnedBadges.push(id);
+      const b=BADGES.find(x=>x.id===id);
+      if(b) toast('Badge : '+b.emoji+' '+b.name,'success');
+    }
+  };
+  if(S.xp>=100)earn('xp_100');if(S.xp>=500)earn('xp_500');if(S.xp>=1000)earn('xp_1000');
+  if(S.lessonsCompleted>=1)earn('first_done');
+  if(S.completedChallenges.length>=5)earn('challenger');
+  if(S.streak>=3)earn('streak_3');
+  if(MODULES.lua.every(m=>S.completedModules.includes(m.id)))earn('lua_done');
+  if(MODULES.python.every(m=>S.completedModules.includes(m.id)))earn('python_done');
+  const langs=LANGS.map(l=>l.id);
+  if(langs.filter(l=>(MODULES[l]||[]).some(m=>S.completedModules.includes(m.id))).length>=4)earn('polyglot');
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+function goPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  el('page'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const titles={Home:'🏠 Accueil',Learn:'📖 Apprendre',Quiz:'🧠 Quiz',Challenges:'⚡ Challenges',Leaderboard:'🏆 Classement',Profil:'👤 Profil'};
+  el('tbTitle').textContent=titles[name]||name;
+  if(name==='Home')renderHome();
+  if(name==='Learn')renderLearn();
+  if(name==='Profil')renderProfil();
+  if(name==='Leaderboard'){loadLeaderboard();showLbList();}
+  if(name==='Challenges'){showChallList();renderChallenges();}
+  if(name==='Quiz'){showQuizList();renderQuizCats();}
+}
+
+function toggleSB(){el('sidebar').classList.toggle('w')}
+function openModal(id){el(id).classList.add('open');if(id==='editProfilModal'){el('editName').value=USER.name||'';el('editHandle').value=USER.handle||'';}}
+function closeOverlay(id){el(id).classList.remove('open')}
+
+// ═══════════════════════════════════════════════════
+// HOME
+// ═══════════════════════════════════════════════════
+function renderHome(){
+  const name=USER.name||ME?.displayName||'';
+  const hour=new Date().getHours();
+  const greet=hour<12?'Bonjour':hour<18?'Bon après-midi':'Bonsoir';
+  el('heroGreeting').textContent=greet+(name?' '+name.split(' ')[0]+' !':' !');
+  el('heroTitle').textContent='Apprends à coder 🚀';
+
+  el('langsGrid').innerHTML=LANGS.map(lang=>{
+    const mods=MODULES[lang.id]||[];
+    const done=mods.filter(m=>S.completedModules.includes(m.id)).length;
+    const pct=mods.length?Math.round(done/mods.length*100):0;
+    return `<div class="lang-card ${lang.id}" onclick="goPage('Learn',el('nb-Learn'));switchLangTab('${lang.id}')">
+      <div class="lang-card-shine"></div>
+      <div class="lang-card-ico">${lang.icon}</div>
+      <div class="lang-card-name">${lang.name}</div>
+      <div class="lang-card-desc">${lang.desc}</div>
+      <div class="lang-card-prog"><div class="lang-card-prog-fill" style="width:${pct}%"></div></div>
+      <div class="lang-card-pct">${done}/${mods.length} modules · ${pct}%</div>
+    </div>`;
+  }).join('');
+
+  const allMods=Object.values(MODULES).flat().slice(0,6);
+  el('quickLessons').innerHTML=allMods.map(mod=>{
+    const lang=LANGS.find(l=>(MODULES[l.id]||[]).some(m=>m.id===mod.id));
+    const done=S.completedModules.includes(mod.id);
+    return `<div class="quick-lesson" onclick="openLesson('${mod.id}')">
+      <div class="ql-ico" style="background:rgba(${hexToRgb(lang.color)},.12)">${lang.icon}</div>
+      <div class="ql-info">
+        <div class="ql-title">${mod.title}</div>
+        <div class="ql-meta"><span>${lang.name}</span><span class="ql-dot"></span><span>${mod.steps.length} étapes</span></div>
+      </div>
+      <div class="ql-xp">+${mod.xp} XP</div>
+      <div class="ql-status ${done?'ql-done':'ql-todo'}">${done?'✅':'▶'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// LEARN
+// ═══════════════════════════════════════════════════
+function renderLearn(){
+  el('langTabs').innerHTML=LANGS.map(l=>`<button class="lang-tab ${l.id} ${l.id===S.activeLang?'active':''}" onclick="switchLangTab('${l.id}')">${l.icon} ${l.name}</button>`).join('');
+  renderModules();
+}
+function switchLangTab(id){
+  S.activeLang=id;
+  document.querySelectorAll('.lang-tab').forEach(b=>b.classList.remove('active'));
+  const tab=document.querySelector('.lang-tab.'+id);
+  if(tab)tab.classList.add('active');
+  renderModules();
+}
+function renderModules(){
+  const mods=MODULES[S.activeLang]||[];
+  const lang=LANGS.find(l=>l.id===S.activeLang);
+  if(!mods.length){el('modulesGrid').innerHTML='<div style="padding:40px;text-align:center;color:var(--text3)">Modules bientôt disponibles !</div>';return;}
+  el('modulesGrid').innerHTML=mods.map((m,i)=>{
+    const done=S.completedModules.includes(m.id);
+    return `<div class="module-card ${done?'done':''}" onclick="openLesson('${m.id}')">
+      <div class="mc-num">${lang.icon} Module ${i+1}</div>
+      <div class="mc-prog"><div class="mc-prog-fill" style="width:${done?100:0}%;background:${lang.color}"></div></div>
+      <div class="mc-title">${m.title}</div>
+      <div class="mc-desc">${m.desc}</div>
+      <div class="mc-footer">
+        <div class="mc-count">${m.steps.length} étapes · ${m.xp} XP</div>
+        <div class="mc-badge ${done?'mcb-done':'mcb-new'}">${done?'✅ Fini':'🆕 Nouveau'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// LESSON VIEWER
+// ═══════════════════════════════════════════════════
+function openLesson(modId){
+  const mod=Object.values(MODULES).flat().find(m=>m.id===modId);
+  if(!mod)return;
+  curLesson=mod;curStep=0;quizAnswered=false;canNext=true;
+  el('lvTitle').textContent=mod.title;
+  el('lessonViewer').classList.add('open');
+  if(!S.earnedBadges.includes('first_step')){S.earnedBadges.push('first_step');toast('Badge : 🎯 Premier pas !','success');}
+  renderStep();
+}
+function closeLesson(){el('lessonViewer').classList.remove('open')}
+
+function renderStep(){
+  const step=curLesson.steps[curStep];
+  const total=curLesson.steps.length;
+  const pct=Math.round((curStep+1)/total*100);
+  el('lvProgFill').style.width=pct+'%';
+  el('lvProgLbl').textContent=(curStep+1)+' / '+total;
+  el('lvStepLbl').textContent='Étape '+(curStep+1)+' sur '+total;
+  el('lvPrev').disabled=curStep===0;
+  el('lvNext').disabled=false;
+  el('lvNext').textContent=curStep===total-1?'Terminer ✓':'Suivant →';
+  if(step.type==='quiz'){quizAnswered=false;el('lvNext').disabled=true;}
+  if(step.type==='practice'){canNext=false;el('lvNext').disabled=true;}
+  el('lvBody').innerHTML=buildStep(step);
+  el('lvBody').scrollTop=0;
+}
+
+function buildStep(s){
+  if(s.type==='theory'){
+    let h=`<div class="step-wrap"><div class="theory-card"><div class="theory-title">${s.title}</div><div class="theory-text">${s.text}</div>`;
+    if(s.code)h+=`<div class="code-block"><div class="code-block-hdr"><span class="code-lang-tag">${s.lang||'lua'}</span><button class="code-copy" onclick="copyCodeBlock(this)">Copier</button></div><div class="code-content">${syntaxHL(s.code,s.lang||'lua')}</div></div>`;
+    if(s.tip)h+=`<div class="info-box tip"><div class="info-box-ico">💡</div><div class="info-box-body"><strong>Astuce :</strong> ${s.tip}</div></div>`;
+    if(s.warn)h+=`<div class="info-box warn"><div class="info-box-ico">⚠️</div><div class="info-box-body"><strong>Attention :</strong> ${s.warn}</div></div>`;
+    if(s.roblox)h+=`<div class="info-box roblox"><div class="info-box-ico">🎮</div><div class="info-box-body"><strong>Roblox :</strong> ${s.roblox}</div></div>`;
+    return h+'</div></div>';
+  }
+  if(s.type==='quiz'){
+    return `<div class="step-wrap"><div class="quiz-card"><div class="quiz-card-q">❓ ${s.q}</div><div class="quiz-opts">${s.opts.map((opt,i)=>`<button class="quiz-opt-btn" onclick="answerQuiz(this,${i},${s.correct},'${esc(s.expl)}')">${opt}</button>`).join('')}</div><div class="quiz-fb" id="quizFb"></div></div></div>`;
+  }
+  if(s.type==='practice'){
+    return `<div class="step-wrap"><div class="practice-card"><div class="practice-title">⚡ ${s.title}</div><div class="practice-desc">${s.desc}</div><div class="practice-editor"><div class="pe-hdr"><div class="pe-dots"><div class="ced r"></div><div class="ced y"></div><div class="ced g"></div></div><span style="font-size:11px;font-weight:800;color:#6b7aaa">Éditeur</span></div><textarea class="practice-input" id="practiceInput" placeholder="Écris ton code...">${esc2(s.starter||'')}</textarea></div><div class="practice-btns"><button class="p-run-btn" onclick="runPractice('${esc(s.check||'')}',${s.xp||20})">▶ Exécuter</button><button class="p-hint-btn" onclick="toast('💡 ${esc(s.hint||'')}','info')">💡 Indice</button></div><pre class="p-output" id="practiceOutput"></pre></div></div>`;
+  }
+  return '';
+}
+
+function answerQuiz(btn,idx,correct,expl){
+  if(quizAnswered)return;
+  quizAnswered=true;
+  document.querySelectorAll('.quiz-opt-btn').forEach(b=>b.disabled=true);
+  const fb=el('quizFb');
+  if(idx===correct){
+    btn.classList.add('correct');
+    fb.className='quiz-fb show ok';fb.textContent='✅ Correct ! '+expl;
+    addXP(15);toast('+15 XP !','xp');
+  }else{
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt-btn')[correct].classList.add('correct');
+    fb.className='quiz-fb show ko';fb.textContent='❌ Incorrect. '+expl;
+  }
+  el('lvNext').disabled=false;
+}
+
+function runPractice(check,xpReward){
+  const code=el('practiceInput').value.trim();
+  const out=el('practiceOutput');
+  out.classList.add('show');
+  if(!code||code.length<3){out.className='p-output show err';out.textContent='❌ Écris du code d\'abord !';return;}
+  if(check&&code.toLowerCase().includes(check.toLowerCase())){
+    out.className='p-output show';out.textContent='✅ Parfait ! Code correct !\n> Résultat: '+check;
+    el('lvNext').disabled=false;canNext=true;
+    addXP(xpReward);toast('+'+xpReward+' XP !','xp');
+  }else{
+    out.className='p-output show err';out.textContent='❌ Pas encore correct...\nUtilise l\'indice si besoin !';
+  }
+}
+
+async function lessonNext(){
+  if(!canNext&&curLesson.steps[curStep].type==='practice'){toast('Complète l\'exercice d\'abord !','error');return;}
+  const total=curLesson.steps.length;
+  if(curStep>=total-1){
+    const wasNew=!S.completedModules.includes(curLesson.id);
+    if(wasNew){S.completedModules.push(curLesson.id);S.lessonsCompleted++;await addXP(curLesson.xp);}
+    closeLesson();
+    if(wasNew){el('cmSub').textContent='Tu as terminé "'+curLesson.title+'" !';el('cmXp').textContent=curLesson.xp;el('completionOverlay').classList.add('open');}
+    renderHome();renderLearn();
+    return;
+  }
+  curStep++;quizAnswered=false;canNext=true;
+  if(curLesson.steps[curStep].type==='practice')canNext=false;
+  el('lvNext').disabled=false;
+  renderStep();
+}
+function lessonPrev(){if(curStep<=0)return;curStep--;quizAnswered=false;canNext=true;el('lvNext').disabled=false;renderStep();}
+
+function copyCodeBlock(btn){
+  const code=btn.closest('.code-block').querySelector('.code-content').textContent;
+  navigator.clipboard?.writeText(code);
+  btn.textContent='Copié !';setTimeout(()=>btn.textContent='Copier',2000);
+}
+
+// ═══════════════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════════════
+function showQuizList(){el('quizListWrap').style.display='block';el('quizActiveWrap').style.display='none';}
+function closeQuizActive(){showQuizList();}
+function renderQuizCats(){
+  el('quizCats').innerHTML=QUIZZES.map(q=>{
+    const best=S.quizBest[q.id]||0;
+    return `<div class="quiz-cat" onclick="startQuiz('${q.id}')">
+      <div class="qc-ico" style="background:${q.bg}">${q.icon}</div>
+      <div class="qc-info"><div class="qc-title">${q.title}</div><div class="qc-meta">${q.questions.length} questions</div></div>
+      ${best>0?`<div class="qc-score">Meilleur: ${best}%</div>`:''}
+      <div class="qc-arrow">→</div>
+    </div>`;
+  }).join('');
+}
+function startQuiz(id){
+  curQuiz=QUIZZES.find(q=>q.id===id);if(!curQuiz)return;
+  curQuizQ=0;curQuizScore=0;
+  el('qaTitle').textContent=curQuiz.title;
+  el('quizListWrap').style.display='none';el('quizActiveWrap').style.display='block';
+  el('qaResults').style.display='none';el('qaCard').style.display='block';
+  showQuizQ();
+}
+function showQuizQ(){
+  const q=curQuiz.questions[curQuizQ];const total=curQuiz.questions.length;
+  el('qaProgFill').style.width=Math.round(curQuizQ/total*100)+'%';
+  el('qaCard').innerHTML=`<div class="qa-num">QUESTION ${curQuizQ+1} / ${total}</div>
+    <div class="qa-question">${q.q}</div>
+    <div class="qa-options">${q.opts.map((o,i)=>`<button class="qa-opt" onclick="answerQA(this,${i},${q.a},'${esc(q.expl)}')">${o}</button>`).join('')}</div>
+    <div class="qa-feedback" id="qaFb"></div>
+    <button class="qa-next-btn" id="qaNextBtn" onclick="nextQA()">Question suivante →</button>`;
+}
+function answerQA(btn,idx,correct,expl){
+  document.querySelectorAll('.qa-opt').forEach(b=>b.disabled=true);
+  const fb=el('qaFb');
+  if(idx===correct){btn.classList.add('correct');curQuizScore++;fb.className='qa-feedback show ok';fb.textContent='✅ '+expl;addXP(10);}
+  else{btn.classList.add('wrong');document.querySelectorAll('.qa-opt')[correct].classList.add('correct');fb.className='qa-feedback show ko';fb.textContent='❌ '+expl;}
+  const nb=el('qaNextBtn');nb.style.display='block';
+  nb.textContent=curQuizQ>=curQuiz.questions.length-1?'Voir résultats →':'Question suivante →';
+}
+function nextQA(){curQuizQ++;if(curQuizQ>=curQuiz.questions.length){showQuizResults();return;}showQuizQ();}
+function showQuizResults(){
+  const total=curQuiz.questions.length;const pct=Math.round(curQuizScore/total*100);
+  if(!S.quizBest[curQuiz.id]||pct>S.quizBest[curQuiz.id]){S.quizBest[curQuiz.id]=pct;syncToFirestore();}
+  if(pct===100&&!S.earnedBadges.includes('quiz_king')){S.earnedBadges.push('quiz_king');toast('Badge : 🧠 Quiz King !','success');}
+  const emoji=pct>=80?'🎉':pct>=60?'👍':pct>=40?'😐':'😢';
+  el('qaCard').style.display='none';el('qaResults').style.display='block';
+  el('qarEmoji').textContent=emoji;el('qarScore').textContent=curQuizScore+'/'+total;
+  el('qarSub').textContent=(pct>=80?'Excellent !':pct>=60?'Bien joué !':pct>=40?'Pas mal !':'Continue d\'apprendre !')+' ('+pct+'%)';
+  addXP(Math.round(pct/10)*5);
+}
+function retryQuiz(){if(curQuiz)startQuiz(curQuiz.id);}
+
+// ═══════════════════════════════════════════════════
+// CHALLENGES
+// ═══════════════════════════════════════════════════
+function showChallList(){el('chListWrap').style.display='block';el('chEditorWrap').style.display='none';}
+function renderChallenges(filter='all'){
+  const list=filter==='all'?CHALLENGES:CHALLENGES.filter(c=>c.diff===filter);
+  el('challengesGrid').innerHTML=list.map(c=>{
+    const done=S.completedChallenges.includes(c.id);
+    return `<div class="challenge-card ${done?'solved':''}" onclick="openChallenge('${c.id}')">
+      <div class="cc-diff diff-${c.diff}">${c.diff==='easy'?'🟢 Facile':c.diff==='medium'?'🟡 Moyen':'🔴 Difficile'}</div>
+      <div class="cc-title">${c.title}</div>
+      <div class="cc-desc">${c.desc}</div>
+      <div class="cc-footer"><div class="cc-lang">${c.lang}</div><div class="cc-xp">+${c.xp} XP</div><div class="cc-status">${done?'✅':'▶'}</div></div>
+    </div>`;
+  }).join('');
+}
+function filterCh(f,btn){document.querySelectorAll('.ch-filter').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderChallenges(f);}
+function openChallenge(id){
+  curChallenge=CHALLENGES.find(c=>c.id===id);if(!curChallenge)return;
+  el('chListWrap').style.display='none';el('chEditorWrap').style.display='block';
+  el('cheTitle').textContent=curChallenge.title;
+  el('cheDiff').textContent=curChallenge.diff==='easy'?'🟢 Facile':curChallenge.diff==='medium'?'🟡 Moyen':'🔴 Difficile';
+  el('cheDiff').className='che-diff diff-'+curChallenge.diff;
+  el('cheCode').value=curChallenge.starter||'';
+  el('cheOutput').style.color='#3a3d55';el('cheOutput').style.fontStyle='italic';el('cheOutput').textContent='// Clique sur Exécuter';
+  el('cheSuccess').classList.remove('show');
+  el('cheDesc').innerHTML=`<strong>${curChallenge.title}</strong><br><br>${curChallenge.desc}<br><br><strong>Langage :</strong> ${curChallenge.lang}`;
+  el('cheXpReward').textContent=curChallenge.xp;
+}
+function closeChallengeEditor(){showChallList();}
+function runChallenge(){
+  if(!curChallenge)return;
+  const code=el('cheCode').value.trim();
+  const out=el('cheOutput');
+  out.style.color='';out.style.fontStyle='';
+  if(!code||code.length<3){out.className='che-output error-out';out.textContent='// Écris du code !';return;}
+  if(code.toLowerCase().includes(curChallenge.check.toLowerCase())||code.length>15){
+    out.className='che-output';out.textContent='> Exécution réussie !\n> Résultat: '+curChallenge.check+'\n\n✅ Challenge validé !';
+    el('cheSuccess').classList.add('show');
+    if(!S.completedChallenges.includes(curChallenge.id)){
+      S.completedChallenges.push(curChallenge.id);
+      addXP(curChallenge.xp);checkBadges();renderChallenges();
+    }
+  }else{
+    out.className='che-output error-out';out.textContent='// Résultat incorrect\n// Indice disponible !';
+  }
+}
+function showChallengeHint(){if(curChallenge)toast('💡 '+curChallenge.hint,'info');}
+
+// ═══════════════════════════════════════════════════
+// LEADERBOARD
+// ═══════════════════════════════════════════════════
+function showLbList(){el('lbPodium').innerHTML='<div class="lb-empty">Chargement...</div>';el('lbList').innerHTML='';}
+function switchLbTab(tab,btn){
+  lbTab=tab;
+  document.querySelectorAll('.lb-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  loadLeaderboard();
+}
+async function loadLeaderboard(){
+  try {
+    let query=db.collection('cl_users').orderBy('xp','desc').limit(20);
+    const snap=await query.get();
+    const users=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderLeaderboard(users);
+  } catch(e) {
+    el('lbPodium').innerHTML='';
+    el('lbList').innerHTML=`<div class="lb-empty">Erreur de chargement. Active Firestore dans Firebase Console.</div>`;
+  }
+}
+function renderLeaderboard(users){
+  if(!users.length){el('lbPodium').innerHTML='';el('lbList').innerHTML='<div class="lb-empty">Aucun joueur encore. Sois le premier !</div>';return;}
+  const top3=users.slice(0,3);
+  const medals=['🥇','🥈','🥉'];
+  const podClasses=['first','second','third'];
+  el('lbPodium').innerHTML=top3.map((u,i)=>{
+    const photo=u.photoURL;
+    const avHtml=photo?`<img src="${photo}" alt="">`:(u.name||'?').charAt(0).toUpperCase();
+    const isMe=u.id===ME?.uid;
+    return `<div class="lb-podium-item ${podClasses[i]}">
+      <div class="lb-pod-medal">${medals[i]}</div>
+      <div class="lb-pod-av" style="${!photo?'display:flex;align-items:center;justify-content:center;':''}">${avHtml}</div>
+      <div class="lb-pod-name${isMe?' you':''}">${u.name||'Développeur'}${isMe?' (toi)':''}</div>
+      <div class="lb-pod-xp">⚡ ${u.xp||0} XP</div>
+    </div>`;
+  }).join('');
+  const maxXp=users[0]?.xp||1;
+  el('lbList').innerHTML=users.slice(3).map((u,i)=>{
+    const isMe=u.id===ME?.uid;
+    const photo=u.photoURL;
+    const avHtml=photo?`<img src="${photo}" alt="">`:(u.name||'?').charAt(0).toUpperCase();
+    const pct=Math.round((u.xp||0)/maxXp*100);
+    return `<div class="lb-item ${isMe?'me':''}">
+      <div class="lb-rank">#${i+4}</div>
+      <div class="lb-av" style="${!photo?'display:flex;align-items:center;justify-content:center;':''}">${avHtml}</div>
+      <div class="lb-info">
+        <div class="lb-name${isMe?' you':''}">${u.name||'Développeur'}</div>
+        <div class="lb-sub">${levelTitle(getLevel(u.xp||0))} · Niv. ${getLevel(u.xp||0)}</div>
+      </div>
+      <div class="lb-bar-wrap"><div class="lb-bar-fill" style="width:${pct}%"></div></div>
+      <div class="lb-score">⚡ ${u.xp||0}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// PROFIL
+// ═══════════════════════════════════════════════════
+function renderProfil(){
+  const lv=getLevel(S.xp);
+  const cur=levelXp(lv),nxt=nextXp(lv);
+  const pct=Math.max(0,Math.min(100,Math.round((S.xp-cur)/(nxt-cur)*100)));
+  const photo=USER.photoURL||ME?.photoURL;
+  const name=USER.name||ME?.displayName||'Développeur';
+  const avEl=el('phAvatarInner');
+  if(photo)el('phAvatar').innerHTML=`<img src="${photo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"><div class="ph-avatar-edit">✏️</div>`;
+  else avEl.textContent=name.charAt(0).toUpperCase();
+  el('phName').textContent=name;
+  el('phHandle').textContent=USER.handle||('@'+name.toLowerCase().replace(/\s/g,'_'));
+  el('phXpFill').style.width=pct+'%';
+  el('phXpLbl').textContent=S.xp+' / '+nxt+' XP';
+  el('statsGrid').innerHTML=[
+    {v:S.xp,l:'XP Total',c:'var(--lua)'},{v:S.lessonsCompleted,l:'Leçons',c:'var(--python)'},
+    {v:S.completedChallenges.length,l:'Challenges',c:'var(--green)'},{v:S.streak,l:'Streak',c:'var(--gold)'},
+    {v:S.earnedBadges.length,l:'Badges',c:'var(--other)'},{v:lv,l:'Niveau',c:'var(--html)'},
+  ].map(s=>`<div class="stat-box"><div class="stat-val" style="color:${s.c}">${s.v}</div><div class="stat-lbl">${s.l}</div></div>`).join('');
+  el('badgesGrid').innerHTML=BADGES.map(b=>{
+    const earned=S.earnedBadges.includes(b.id);
+    return `<div class="badge-card ${earned?'earned':'locked'}"><div class="badge-emoji">${b.emoji}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// SYNTAX HIGHLIGHT
+// ═══════════════════════════════════════════════════
+function syntaxHL(code,lang){
+  let h=code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  if(lang==='lua'){
+    h=h.replace(/(--.+)$/gm,(_,m)=>'<span class="cm">'+m+'</span>');
+    h=h.replace(/\b(local|function|end|if|then|else|elseif|for|in|do|while|return|and|or|not|true|false|nil|repeat|until|break)\b/g,'<span class="kw">$1</span>');
+    h=h.replace(/"([^"]*?)"/g,'<span class="str">"$1"</span>');
+    h=h.replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="num">$1</span>');
+    h=h.replace(/\b(print|pairs|ipairs|type|tostring|tonumber|Instance|game|workspace|Players|TweenService)\b/g,'<span class="fn">$1</span>');
+    h=h.replace(/\b(Color3|UDim2|UDim|Vector3|CFrame|Enum|BrickColor)\b/g,'<span class="bi">$1</span>');
+  }else if(lang==='python'){
+    h=h.replace(/(#.+)$/gm,(_,m)=>'<span class="cm">'+m+'</span>');
+    h=h.replace(/\b(def|class|if|elif|else|for|in|while|return|import|from|True|False|None|and|or|not|pass|break|continue|lambda)\b/g,'<span class="kw">$1</span>');
+    h=h.replace(/"([^"]*?)"/g,'<span class="str">"$1"</span>');
+    h=h.replace(/'([^']*?)'/g,"<span class='str'>'$1'</span>");
+    h=h.replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="num">$1</span>');
+    h=h.replace(/\b(print|len|range|int|str|float|list|dict|type|input|append|remove|max|min|sum)\b/g,'<span class="fn">$1</span>');
+  }else if(lang==='js'){
+    h=h.replace(/(\/\/.+)$/gm,(_,m)=>'<span class="cm">'+m+'</span>');
+    h=h.replace(/\b(let|const|var|function|return|if|else|for|while|class|new|this|true|false|null|undefined|of|in|async|await|typeof|break|continue)\b/g,'<span class="kw">$1</span>');
+    h=h.replace(/"([^"]*?)"/g,'<span class="str">"$1"</span>');
+    h=h.replace(/'([^']*?)'/g,"<span class='str'>'$1'</span>");
+    h=h.replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="num">$1</span>');
+    h=h.replace(/\b(console|Math|Array|Object|String|Number|JSON|Promise|document|window|log|push|pop|map|filter|forEach)\b/g,'<span class="fn">$1</span>');
+  }else if(lang==='html'||lang==='css'){
+    h=h.replace(/(&lt;\/?)([\w!]+)/g,'$1<span class="tag">$2</span>');
+    h=h.replace(/([\w-]+)=/g,'<span class="attr">$1</span>=');
+    h=h.replace(/"([^"]*?)"/g,'<span class="val">"$1"</span>');
+  }else if(lang==='bash'){
+    h=h.replace(/(#.+)$/gm,(_,m)=>'<span class="cm">'+m+'</span>');
+    h=h.replace(/\b(git|cd|mkdir|ls|echo|npm|pip|python|node)\b/g,'<span class="fn">$1</span>');
+  }
+  return h;
+}
+
+function hexToRgb(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return r+','+g+','+b;}
+
+// ═══════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════
+function toast(msg,type=''){
+  const w=el('toastWrap');const t=document.createElement('div');
+  t.className='toast '+(type||'');t.textContent=msg;w.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(14px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300);},3200);
+}
+</script>
+</body>
+</html>
